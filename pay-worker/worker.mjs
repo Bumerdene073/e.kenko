@@ -1,6 +1,7 @@
 // KENKŌ ⇄ Wire (wire.mn) payment bridge. Cloudflare Worker, deployed separately from the site.
 //
-//   POST /pay/create   {order_id, phone}  -> {url} hosted checkout on pay.wire.mn (QPay QR + bank apps)
+//   POST /pay/create   {order_id, phone}  -> {url} hosted checkout on pay.wire.mn
+//                      (QPay QR, bank apps, and any loan operators connected in Wire: StorePay, Pocket Zero)
 //   GET  /pay/status?order_id=&phone=     -> {payment_status}  (also polls Wire as a webhook fallback)
 //   POST /pay/webhook                      <- Wire events, signed with WirePayment-Signature
 //
@@ -118,7 +119,10 @@ async function handleCreate(request, env) {
   if (order.wire_payment_intent) {
     intent = await wire(env, 'GET', `/payment_intents/${encodeURIComponent(order.wire_payment_intent)}`);
     if (intent.status === 'succeeded') { await markPaid(env, order, intent); return json(200, {paid: true}); }
-    if (intent.status !== 'requires_payment_method') intent = null; // expired / cancelled / mid-confirmation: start fresh
+    // Only a finished-without-payment intent is replaced. requires_action / processing can be a
+    // bank-app confirmation or a StorePay / Pocket Zero credit decision still in progress.
+    if (['canceled', 'cancelled', 'failed', 'payment_failed', 'expired'].includes(intent.status)) intent = null;
+    else if (intent.status !== 'requires_payment_method') return json(200, {processing: true, status: intent.status});
   }
   if (!intent) {
     intent = await wire(env, 'POST', '/payment_intents', {

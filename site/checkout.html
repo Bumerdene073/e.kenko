@@ -9,7 +9,7 @@
 <div class="field"><label>Хүргэлтийн хаяг</label><textarea id="address" rows="3"></textarea></div>
 <div class="field"><label>Нэмэлт тайлбар</label><textarea id="note" rows="3"></textarea></div>
 <h3 style="margin-top:28px">Төлбөрийн арга</h3>
-<label class="payment-option" id="wireOption" hidden><input type="radio" name="payment" value="wire"><span><b>QPay / Банкны апп</b><small>QR уншуулах эсвэл банкны аппаараа шууд төлнө. Төлбөр автоматаар баталгаажна.</small></span></label>
+<label class="payment-option" id="wireOption" hidden><input type="radio" name="payment" value="wire"><span><b>QPay / Банкны апп / Зээл</b><small>QR уншуулах, банкны аппаар шууд төлөх эсвэл хуваан төлөх (зээл). Төлбөр автоматаар баталгаажна.</small></span></label>
 <label class="payment-option"><input type="radio" name="payment" value="bank" checked><span><b>Дансаар шилжүүлэх</b><small>Гүйлгээний утгад захиалгын кодоо бичнэ. Бид шалгаж баталгаажуулна.</small></span></label>
 <label class="payment-option" id="staticQrOption"><input type="radio" name="payment" value="qpay"><span><b>QPay QR</b><small>QR зургийг уншуулж төлнө.</small></span></label>
 <div id="paymentInfo" class="payment-box"></div>
@@ -82,7 +82,7 @@ function updateMinimumOrder(){
 }
 function renderPayment(){
   const method=document.querySelector('input[name="payment"]:checked')?.value||'bank';
-  if(method==='wire'){paymentInfo.innerHTML='<h4>QPay / Банкны апп</h4><p>«Захиалга илгээх» дарахад төлбөрийн хуудас нээгдэнэ. QR кодыг банкны аппаараа уншуулах, эсвэл утсаараа банкны аппын товч дээр дарж төлнө. Төлбөр орсон даруйд захиалга автоматаар баталгаажна.</p>';return;}
+  if(method==='wire'){paymentInfo.innerHTML='<h4>QPay / Банкны апп / Зээл</h4><p>«Захиалга илгээх» дарахад төлбөрийн хуудас нээгдэнэ. Тэндээс:</p><ul><li>QR кодыг банкны аппаараа уншуулах,</li><li>утсаараа банкны аппын товч дээр дарж шууд төлөх,</li><li>эсвэл хуваан төлөх (зээлийн) үйлчилгээг сонгох боломжтой.</li></ul><p>Төлбөр орсон даруйд захиалга автоматаар баталгаажна.</p>';return;}
   paymentInfo.innerHTML=method==='qpay'
   ? `<h4>QPay QR</h4>${settings.qpay_qr_url?`<img class="qpay-img" src="${Kenko.escape(Kenko.url(settings.qpay_qr_url, ""))}">`:'<p>QPay QR зураг оруулаагүй байна.</p>'}${settings.payment_note?`<p>${Kenko.escape(settings.payment_note)}</p>`:''}`
   : `<h4>Дансаар шилжүүлэх</h4><p><b>Банк:</b> ${Kenko.escape(settings.bank_name||'-')}</p><p><b>Данс эзэмшигч:</b> ${Kenko.escape(settings.account_name||'-')}</p><p><b>Данс:</b> ${Kenko.escape(settings.account_number||'-')}</p>${settings.iban?`<p><b>IBAN:</b> ${Kenko.escape(settings.iban)}</p>`:''}${settings.payment_note?`<p>${Kenko.escape(settings.payment_note)}</p>`:''}`;
@@ -135,7 +135,7 @@ async function payApi(path,options){
 async function startWirePayment(orderId,customerPhone){
   try{
     const data=await payApi('/pay/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:String(orderId),phone:customerPhone})});
-    if(data.paid){location.href='checkout.html?order='+encodeURIComponent(orderId);return;}
+    if(data.paid||data.processing){location.href='checkout.html?order='+encodeURIComponent(orderId);return;}
     location.href=data.url;
   }catch(err){
     showPayStatus(orderId,customerPhone,{state:'error',message:err.message});
@@ -148,7 +148,7 @@ function showPayStatus(orderId,customerPhone,{state,message}){
   const views={
     checking:`<h2>Төлбөр шалгаж байна…</h2><p>Захиалга <b>#${id}</b>. Хэдэн секунд хүлээнэ үү.</p><div class="pay-spinner"></div>`,
     paid:`<div class="pay-ok">✓</div><h2>Төлбөр амжилттай</h2><p>Захиалга <b>#${id}</b> төлөгдлөө. Бид удахгүй тантай холбогдож хүргэлтийг тохирно.</p><a class="btn" href="index.html">Дэлгүүр рүү буцах</a>`,
-    pending:`<h2>Төлбөр хараахан ороогүй байна</h2><p>Захиалга <b>#${id}</b> бүртгэгдсэн, төлбөр хүлээгдэж байна. Төлсөн бол хэдэн секундын дараа «Дахин шалгах» дарна уу.</p><div class="pay-actions">${retry}<button class="btn ghost" type="button" id="payCheck">Дахин шалгах</button></div>`,
+    pending:`<h2>Төлбөр хараахан ороогүй байна</h2><p>Захиалга <b>#${id}</b> бүртгэгдсэн, төлбөр хүлээгдэж байна. Төлсөн эсвэл зээлийн хүсэлт илгээсэн бол хэдэн секунд, зээлийн шийдвэр хэдэн минут болж магадгүй. Дараа нь «Дахин шалгах» дарна уу.</p><div class="pay-actions">${retry}<button class="btn ghost" type="button" id="payCheck">Дахин шалгах</button></div>`,
     error:`<h2>Төлбөрийн хуудас нээгдсэнгүй</h2><p>Захиалга <b>#${id}</b> бүртгэгдсэн. ${Kenko.escape(message||'')}</p><div class="pay-actions">${retry}<a class="btn ghost" href="tel:99260922">Дэлгүүрт залгах</a></div>`,
     phone:`<h2>Захиалгын төлөв</h2><p>Захиалга <b>#${id}</b>-ийн төлбөрийг шалгахын тулд захиалгад бичсэн утасны дугаараа оруулна уу.</p><div class="field"><input id="payPhone" type="tel" placeholder="Утасны дугаар"></div><button class="btn" type="button" id="payPhoneBtn">Шалгах</button>`
   };
