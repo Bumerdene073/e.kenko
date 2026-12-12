@@ -3,7 +3,7 @@
 Хэрэглэгч захиалга илгээнэ → pay.wire.mn хуудас нээгдэнэ (QPay QR + банкны аппын товч) → төлбөр ормогц Wire манай Worker руу мэдэгдэнэ → захиалга автоматаар **Төлөгдсөн** болно.
 
 Бүрэлдэхүүн:
-- `pay-worker/worker.mjs` — Cloudflare Worker `kenko-pay` (нууц түлхүүрүүд зөвхөн энд).
+- `pay-worker/worker.mjs`, `pay-worker/wrangler.jsonc` — Cloudflare Worker `kenko-pay` (нууц түлхүүрүүд зөвхөн Cloudflare-ийн Secret-д).
 - `sql/wire-payment-setup.sql` — orders-д `wire_payment_intent` багана, RPC-д `wire` арга.
 - `site/checkout.html`, `site/supabase-config.js` — сайтын тал. `KENKO_PAY_URL` хоосон бол хуучин QR/данс хэвээр ажиллана.
 
@@ -18,19 +18,25 @@
 1. Supabase → Kenko Store → **SQL Editor** → шинэ query → `sql/wire-payment-setup.sql`-ийг бүхэлд нь хуулж **Run**. "Success" гарна.
 2. **Project Settings → API Keys** → **Secret key** (`sb_secret_…`) үүсгэж/хуулна. (Хуучин `service_role` түлхүүр ч болно.) Энэ түлхүүрийг сайтын кодонд хэзээ ч бүү хий.
 
-## 3. Cloudflare Worker
-1. Cloudflare → **Workers & Pages** → **Create** → **Create Worker** → нэр `kenko-pay` → **Deploy**.
-2. **Edit code** → бүх кодыг устгаад `pay-worker/worker.mjs`-ийн агуулгыг тавина → **Deploy**.
-3. Worker → **Settings → Variables and Secrets → Add**:
+## 3. Cloudflare Worker (GitHub-аас автоматаар шинэчлэгдэнэ)
+1. Cloudflare → **Workers & Pages** → **Create** → **Import a repository** (GitHub-тэй холбох).
+   - Анх удаа бол GitHub-ийн **Cloudflare Workers and Pages** апп-д `Bumerdene073/e.kenko` repo-д хандах эрх өгнө.
+2. Repo: `Bumerdene073/e.kenko`, branch `main`.
+3. Project name: **`kenko-pay`** (`pay-worker/wrangler.jsonc` доторх нэртэй яг ижил байх ёстой).
+4. **Advanced settings → Root directory / Path:** `/pay-worker`. Deploy command: `npx wrangler deploy` (анхны утга). Build command хоосон.
+5. **Deploy**. Цаашид GitHub-ийн `main` руу өөрчлөлт орох бүрт Worker автоматаар шинэчлэгдэнэ.
+   - (Сонголтоор) Settings → Builds → **Build watch paths** → Include: `pay-worker/*` — зөвхөн Worker-ийн код өөрчлөгдөхөд шинэчилнэ.
+6. Worker → **Settings → Variables and Secrets → Add** — гурван **Secret**:
 
 | Нэр | Төрөл | Утга |
 |---|---|---|
 | `WIRE_SECRET_KEY` | Secret | `sk_live_…` |
-| `SUPABASE_URL` | Text | `https://kqwfalavtncvtqksyonp.supabase.co` |
 | `SUPABASE_SERVICE_KEY` | Secret | `sb_secret_…` |
-| `ALLOWED_ORIGINS` | Text | `https://e.kenko.mn,https://kenko-review.kenko-store.pages.dev` |
+| `WIRE_WEBHOOK_SECRET` | Secret | `whsec_…` (4-р алхмын дараа) |
 
-4. Worker-ийн хаяг: `https://kenko-pay.bumerdene.workers.dev` (Cloudflare дээр яг харагдаж буй хаягийг ашиглана).
+`SUPABASE_URL`, `ALLOWED_ORIGINS` нь `wrangler.jsonc`-д бичигдсэн тул dashboard-д нэмэх шаардлагагүй. Secret-үүд deploy бүрт устахгүй, `keep_vars: true` тул dashboard-д нэмсэн бусад утга ч хадгалагдана.
+
+7. Worker-ийн хаяг: `https://kenko-pay.bumerdene.workers.dev` (Cloudflare дээр яг харагдаж буй хаягийг ашиглана).
 
 ## 4. Webhook бүртгэх (нэг удаа)
 Wire webhook-ийг dashboard-аас биш API-аар бүртгэдэг. Windows дээр **PowerShell** нээгээд:

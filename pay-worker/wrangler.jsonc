@@ -1,5 +1,19 @@
 {
+  // Cloudflare Workers Builds: Settings → Builds → Connect → Bumerdene073/e.kenko,
+  // Root directory: /pay-worker, Deploy command: npx wrangler deploy (default).
+  // "name" must match the Worker name in the dashboard.
   "name": "kenko-pay",
   "main": "worker.mjs",
-  "compatibility_date": "2026-12-01"
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "logs": { "enabled": true } },
+
+  // Public, non-secret settings live here so every deploy from GitHub keeps them.
+  "vars": {
+    "SUPABASE_URL": "https://kqwfalavtncvtqksyonp.supabase.co",
+    "ALLOWED_ORIGINS": "https://e.kenko.mn,https://kenko-review.kenko-store.pages.dev"
+  },
+  // Do not wipe variables added in the dashboard. Secrets (WIRE_SECRET_KEY,
+  // WIRE_WEBHOOK_SECRET, SUPABASE_SERVICE_KEY) are never removed by deploys anyway.
+  "keep_vars": true
 }
