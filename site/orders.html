@@ -148,7 +148,7 @@ function renderOrders(){
 
         <div class="order-info-grid">
           <div><span>Хаяг</span><b>${escapeHtml(o.address || '-')}</b></div>
-          <div><span>Төлбөрийн арга</span><b>${o.payment_method === 'qpay' ? 'QPay' : 'Дансаар'}</b></div>
+          <div><span>Төлбөрийн арга</span><b>${o.payment_method === 'wire' ? 'QPay автомат (Wire)' : o.payment_method === 'qpay' ? 'QPay QR' : 'Дансаар'}</b></div>
           <div><span>Тайлбар</span><b>${escapeHtml(o.note || '-')}</b></div>
         </div>
 

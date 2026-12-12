@@ -1,7 +1,7 @@
 <!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KENKŌ — Захиалга</title><link rel="preconnect" href="https://kqwfalavtncvtqksyonp.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="styles.css"></head><body>
 <div class="topbar">KENKŌ · ЗАХИАЛГА ИЛГЭЭХ</div>
 <header class="header"><div class="header-inner"><a class="logo" href="index.html">KENK<span>Ō</span></a><nav class="nav"><a href="index.html">Дэлгүүр</a></nav><div class="actions"><a class="icon-btn" href="index.html">← Буцах</a></div></div></header>
-<main class="checkout-wrap">
+<main class="checkout-wrap" id="checkoutMain">
 <section class="checkout-main"><div class="eyebrow">CHECKOUT</div><h1>Захиалгын мэдээлэл</h1>
 <form id="checkoutForm" class="panel">
 <div class="field"><label>Нэр *</label><input id="customerName" required></div>
@@ -9,8 +9,9 @@
 <div class="field"><label>Хүргэлтийн хаяг</label><textarea id="address" rows="3"></textarea></div>
 <div class="field"><label>Нэмэлт тайлбар</label><textarea id="note" rows="3"></textarea></div>
 <h3 style="margin-top:28px">Төлбөрийн арга</h3>
-<label class="payment-option"><input type="radio" name="payment" value="bank" checked><span>Дансаар шилжүүлэх</span></label>
-<label class="payment-option"><input type="radio" name="payment" value="qpay"><span>QPay QR</span></label>
+<label class="payment-option" id="wireOption" hidden><input type="radio" name="payment" value="wire"><span><b>QPay / Банкны апп</b><small>QR уншуулах эсвэл банкны аппаараа шууд төлнө. Төлбөр автоматаар баталгаажна.</small></span></label>
+<label class="payment-option"><input type="radio" name="payment" value="bank" checked><span><b>Дансаар шилжүүлэх</b><small>Гүйлгээний утгад захиалгын кодоо бичнэ. Бид шалгаж баталгаажуулна.</small></span></label>
+<label class="payment-option" id="staticQrOption"><input type="radio" name="payment" value="qpay"><span><b>QPay QR</b><small>QR зургийг уншуулж төлнө.</small></span></label>
 <div id="paymentInfo" class="payment-box"></div>
 <p id="minimumOrderMessage" aria-live="polite">Захиалгын доод дүн: 100,000₮.</p>
 <button class="btn" type="submit" style="width:100%;margin-top:20px">ЗАХИАЛГА ИЛГЭЭХ</button>
@@ -18,7 +19,8 @@
 </form></section>
 <aside class="checkout-summary panel"><h3>Таны захиалга</h3><div id="checkoutItems"></div><div class="checkout-total"><span>Нийт</span><strong id="checkoutTotal">0₮</strong></div></aside>
 </main>
-<div id="successBox" class="success-overlay" style="display:none"><div class="success-card"><div class="eyebrow">KENKŌ ORDER</div><h2>Захиалга амжилттай бүртгэгдлээ</h2><p>Захиалгын дугаар: <strong id="orderNumber"></strong></p><p>Төлбөрөө хийсний дараа бид захиалгыг баталгаажуулна.</p><a class="btn" href="index.html">Дэлгүүр рүү буцах</a></div></div>
+<section id="payStatus" class="pay-status" hidden><div class="success-card"><div class="eyebrow">KENKŌ · ТӨЛБӨР</div><div id="payStatusBody"></div></div></section>
+<div id="successBox" class="success-overlay" style="display:none"><div class="success-card"><div class="eyebrow">KENKŌ ORDER</div><h2>Захиалга амжилттай бүртгэгдлээ</h2><p>Захиалгын дугаар: <strong id="orderNumber"></strong></p><div id="successExtra"><p>Төлбөрөө хийсний дараа бид захиалгыг баталгаажуулна.</p></div><a class="btn" href="index.html">Дэлгүүр рүү буцах</a></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="store-utils.js"></script>
 <script>
 const sb=supabase.createClient(window.KENKO_SUPABASE.url,window.KENKO_SUPABASE.key);
@@ -80,6 +82,7 @@ function updateMinimumOrder(){
 }
 function renderPayment(){
   const method=document.querySelector('input[name="payment"]:checked')?.value||'bank';
+  if(method==='wire'){paymentInfo.innerHTML='<h4>QPay / Банкны апп</h4><p>«Захиалга илгээх» дарахад төлбөрийн хуудас нээгдэнэ. QR кодыг банкны аппаараа уншуулах, эсвэл утсаараа банкны аппын товч дээр дарж төлнө. Төлбөр орсон даруйд захиалга автоматаар баталгаажна.</p>';return;}
   paymentInfo.innerHTML=method==='qpay'
   ? `<h4>QPay QR</h4>${settings.qpay_qr_url?`<img class="qpay-img" src="${Kenko.escape(Kenko.url(settings.qpay_qr_url, ""))}">`:'<p>QPay QR зураг оруулаагүй байна.</p>'}${settings.payment_note?`<p>${Kenko.escape(settings.payment_note)}</p>`:''}`
   : `<h4>Дансаар шилжүүлэх</h4><p><b>Банк:</b> ${Kenko.escape(settings.bank_name||'-')}</p><p><b>Данс эзэмшигч:</b> ${Kenko.escape(settings.account_name||'-')}</p><p><b>Данс:</b> ${Kenko.escape(settings.account_number||'-')}</p>${settings.iban?`<p><b>IBAN:</b> ${Kenko.escape(settings.iban)}</p>`:''}${settings.payment_note?`<p>${Kenko.escape(settings.payment_note)}</p>`:''}`;
@@ -94,7 +97,7 @@ checkoutForm.addEventListener('submit',async e=>{
    checkoutMsg.textContent='Сагсаа шалгана уу. Худалдаалагдахгүй бүтээгдэхүүнийг хасах шаардлагатай.';return;
  }
  const payment=document.querySelector('input[name="payment"]:checked').value;
- if(payment==='qpay' ? !settings.qpay_qr_url : !settings.bank_name || !settings.account_number || !settings.account_name){
+ if(payment!=='wire' && (payment==='qpay' ? !settings.qpay_qr_url : !settings.bank_name || !settings.account_number || !settings.account_name)){
    checkoutMsg.textContent='Сонгосон төлбөрийн мэдээлэл дутуу байна. Дэлгүүртэй холбогдоно уу.';return;
  }
  submitting=true;const button=checkoutForm.querySelector('[type="submit"]');button.disabled=true;
@@ -108,10 +111,75 @@ checkoutForm.addEventListener('submit',async e=>{
   if(result.error)throw result.error;
   if(result.data==null)throw new Error('Захиалгын дугаар ирсэнгүй. Дахин илгээхээс өмнө дэлгүүртэй холбогдоно уу.');
   localStorage.removeItem('kenko_cart');cart=[];ready=false;
-  orderNumber.textContent='#'+result.data;successBox.style.display='flex';checkoutMsg.textContent='';
+  const customerPhone=phone.value.trim();
+  try{localStorage.setItem('kenko_last_order',JSON.stringify({id:String(result.data),phone:customerPhone}));}catch{}
+  if(payment==='wire'){checkoutMsg.textContent='Төлбөрийн хуудас руу шилжиж байна...';await startWirePayment(result.data,customerPhone);return;}
+  orderNumber.textContent='#'+result.data;
+  if(payment==='bank') successExtra.innerHTML=bankReferenceHtml(result.data);
+  successBox.style.display='flex';checkoutMsg.textContent='';
  }catch(err){checkoutMsg.textContent=err.message;}
  finally{submitting=false;updateMinimumOrder();}
 
 });
-loadCheckout();
+// ---- Wire (wire.mn) automatic QPay ----
+const PAY_URL=String(window.KENKO_PAY_URL||'').replace(/\/+$/,'');
+function bankReferenceHtml(id){
+  return `<div class="pay-ref"><span>Гүйлгээний утга</span><b>KENKO-${Kenko.escape(id)}</b></div><p>${Kenko.escape(settings.bank_name||'')} · ${Kenko.escape(settings.account_number||'')} · ${Kenko.escape(settings.account_name||'')}</p><p>Шилжүүлэхдээ гүйлгээний утгад дээрх кодыг заавал бичнэ үү. Бид төлбөрийг шалгаад захиалгыг баталгаажуулна.</p>`;
+}
+async function payApi(path,options){
+  const res=await fetch(PAY_URL+path,options);
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error||'Төлбөрийн системд холбогдож чадсангүй.');
+  return data;
+}
+async function startWirePayment(orderId,customerPhone){
+  try{
+    const data=await payApi('/pay/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:String(orderId),phone:customerPhone})});
+    if(data.paid){location.href='checkout.html?order='+encodeURIComponent(orderId);return;}
+    location.href=data.url;
+  }catch(err){
+    showPayStatus(orderId,customerPhone,{state:'error',message:err.message});
+  }
+}
+function showPayStatus(orderId,customerPhone,{state,message}){
+  checkoutMain.hidden=true;payStatus.hidden=false;successBox.style.display='none';
+  const id=Kenko.escape(orderId);
+  const retry=`<button class="btn" type="button" id="payRetry">QPay-ээр төлөх</button>`;
+  const views={
+    checking:`<h2>Төлбөр шалгаж байна…</h2><p>Захиалга <b>#${id}</b>. Хэдэн секунд хүлээнэ үү.</p><div class="pay-spinner"></div>`,
+    paid:`<div class="pay-ok">✓</div><h2>Төлбөр амжилттай</h2><p>Захиалга <b>#${id}</b> төлөгдлөө. Бид удахгүй тантай холбогдож хүргэлтийг тохирно.</p><a class="btn" href="index.html">Дэлгүүр рүү буцах</a>`,
+    pending:`<h2>Төлбөр хараахан ороогүй байна</h2><p>Захиалга <b>#${id}</b> бүртгэгдсэн, төлбөр хүлээгдэж байна. Төлсөн бол хэдэн секундын дараа «Дахин шалгах» дарна уу.</p><div class="pay-actions">${retry}<button class="btn ghost" type="button" id="payCheck">Дахин шалгах</button></div>`,
+    error:`<h2>Төлбөрийн хуудас нээгдсэнгүй</h2><p>Захиалга <b>#${id}</b> бүртгэгдсэн. ${Kenko.escape(message||'')}</p><div class="pay-actions">${retry}<a class="btn ghost" href="tel:99260922">Дэлгүүрт залгах</a></div>`,
+    phone:`<h2>Захиалгын төлөв</h2><p>Захиалга <b>#${id}</b>-ийн төлбөрийг шалгахын тулд захиалгад бичсэн утасны дугаараа оруулна уу.</p><div class="field"><input id="payPhone" type="tel" placeholder="Утасны дугаар"></div><button class="btn" type="button" id="payPhoneBtn">Шалгах</button>`
+  };
+  payStatusBody.innerHTML=views[state]||views.error;
+  document.getElementById('payRetry')?.addEventListener('click',e=>{e.target.disabled=true;e.target.textContent='Нээж байна...';startWirePayment(orderId,customerPhone);});
+  document.getElementById('payCheck')?.addEventListener('click',()=>pollPayment(orderId,customerPhone,4));
+  document.getElementById('payPhoneBtn')?.addEventListener('click',()=>{const p=payPhone.value.trim();if(p){try{localStorage.setItem('kenko_last_order',JSON.stringify({id:String(orderId),phone:p}));}catch{}pollPayment(orderId,p,1);}});
+}
+async function pollPayment(orderId,customerPhone,tries){
+  showPayStatus(orderId,customerPhone,{state:'checking'});
+  for(let i=0;i<tries;i++){
+    try{
+      const data=await payApi(`/pay/status?order_id=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(customerPhone)}`);
+      if(data.payment_status==='paid'){showPayStatus(orderId,customerPhone,{state:'paid'});return;}
+    }catch(err){showPayStatus(orderId,customerPhone,{state:'error',message:err.message});return;}
+    if(i<tries-1) await new Promise(r=>setTimeout(r,3000));
+  }
+  showPayStatus(orderId,customerPhone,{state:'pending'});
+}
+function initPaymentOptions(){
+  if(!PAY_URL) return;
+  wireOption.hidden=false;staticQrOption.hidden=true;
+  wireOption.querySelector('input').checked=true;
+}
+const returnedOrder=new URLSearchParams(location.search).get('order');
+initPaymentOptions();
+if(returnedOrder && /^\d+$/.test(returnedOrder) && PAY_URL){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('kenko_last_order')||'{}');}catch{}
+  if(saved.id===returnedOrder && saved.phone){
+    const cancelled=new URLSearchParams(location.search).has('cancel');
+    pollPayment(returnedOrder,saved.phone,cancelled?1:10);
+  }else showPayStatus(returnedOrder,'',{state:'phone'});
+}else loadCheckout();
 </script></body></html>

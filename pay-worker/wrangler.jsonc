@@ -1,0 +1,5 @@
+{
+  "name": "kenko-pay",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01"
+}
