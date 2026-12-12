@@ -1,0 +1,7 @@
+alter table public.products
+add column if not exists prescription_type text;
+
+-- Allowed values are:
+-- NULL
+-- 'OTC'   = ЖОРГҮЙ
+-- 'RX'    = ЖОРООР ОЛГОНО

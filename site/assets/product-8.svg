@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+    <rect width="800" height="1000" fill="#dce5df"/>
+    <rect x="270" y="210" width="260" height="560" rx="34" fill="#fff" opacity=".94"/>
+    <circle cx="400" cy="430" r="86" fill="#dce5df"/>
+    <text x="400" y="450" text-anchor="middle" font-family="Arial" font-size="84" fill="#536150">+</text>
+    <text x="400" y="620" text-anchor="middle" font-family="Arial" font-size="36" fill="#222">KENKŌ</text>
+    <text x="400" y="665" text-anchor="middle" font-family="Arial" font-size="20" fill="#777">PRODUCT 8</text>
+    </svg>

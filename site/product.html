@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KENKŌ Product</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topbar">KENKŌ · ӨДӨР ТУТМЫН ЭРҮҮЛ МЭНДИЙН СОНГОЛТ</div>
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">KENK<span>Ō</span></a>
+    <nav class="nav"><a href="index.html#shop">Бүтээгдэхүүн</a></nav>
+    <div class="actions"><button class="icon-btn" onclick="openCart()">Сагс (<span data-cart-count>0</span>)</button></div>
+  </div>
+</header>
+
+<main class="product-detail">
+  <div class="gallery product-gallery-wrap"><img id="pImage" alt=""><span id="pPrescriptionBadge" class="prescription-badge detail-badge" style="display:none"></span></div>
+  <div class="info">
+    <div class="eyebrow" id="pBrand"></div>
+    <h1 id="pName"></h1>
+    <div class="price" id="pPrice" style="font-size:18px"></div>
+    <p id="pDesc" style="line-height:1.7;color:#555"></p>
+    <button class="btn" id="addBtn" style="width:100%;margin-top:18px">Сагсанд нэмэх</button>
+    <div class="accordion">
+      <div><b>Хэрэглэх заавар</b><p id="pUsage"></p></div>
+      <div id="ingredientsSection" hidden><b>Найрлага</b><section id="pIngredients" class="ingredient-copy"></section></div>
+    </div>
+  </div>
+</main>
+
+<aside class="drawer" id="cartDrawer">
+  <div class="drawer-head"><strong>Таны сагс</strong><button class="icon-btn" onclick="closeCart()">✕</button></div>
+  <div id="cartItems"></div><a class="btn" href="checkout.html" style="width:100%;margin-top:20px">Захиалга үргэлжлүүлэх</a>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="store-utils.js"></script>
+<script>
+const sb = supabase.createClient(window.KENKO_SUPABASE.url, window.KENKO_SUPABASE.key);
+
+// Format descriptions as readable bullet lists without injecting user HTML.
+function renderStructuredText(container, value) {
+  container.replaceChildren();
+  const raw = String(value || '').replace(/\r\n?/g, '\n').trim();
+  if (!raw) return;
+  // Split existing lines, bullet markers and compact numbered items (1) 2) etc).
+  const normalized = raw
+    .replace(/[•●▪]\s*/g, '\n• ')
+    .replace(/(^|[\n;])\s*[-–]\s+/g, '$1\n• ')
+    .replace(/([^\n])\s+(?=\d{1,2}\s*[).]\s*(?=[^\d]))/g, '$1\n')
+    .replace(/([^\n])\s+(?=\d{1,2}\s*[-.]\s+(?=\S))/g, '$1\n');
+  const lines = normalized.split('\n').map(s=>s.trim()).filter(Boolean);
+  let list = null;
+  for (const line of lines) {
+    const bullet = line.match(/^(?:•|[-–])\s*(.+)$/);
+    const number = line.match(/^(\d{1,2})\s*[).]\s*(.+)$/);
+    if (bullet || number) {
+      const type = number ? 'ol' : 'ul';
+      if (!list || list.tagName.toLowerCase() !== type) {
+        list = document.createElement(type);
+        list.className = 'kenko-detail-list';
+        container.appendChild(list);
+      }
+      const item = document.createElement('li');
+      item.textContent = (number ? number[2] : bullet[1]).trim();
+      if (number) item.value = Number(number[1]);
+      list.appendChild(item);
+    } else {
+      list = null;
+      const para = document.createElement('p');
+      para.textContent = line;
+      container.appendChild(para);
+    }
+  }
+}
+
+const money = n => new Intl.NumberFormat('mn-MN').format(Number(n||0)) + '₮';
+let product = null;
+let cart = Kenko.readCart();
+
+function openCart(){document.querySelector('#cartDrawer').classList.add('open')}
+function closeCart(){document.querySelector('#cartDrawer').classList.remove('open')}
+function saveCart(){localStorage.setItem('kenko_cart',JSON.stringify(cart));renderCart();}
+function changeCartQty(id,delta){
+  const item=cart.find(x=>String(x.id)===String(id));if(!item)return;
+  item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>String(x.id)!==String(id));saveCart();
+}
+function removeFromCart(id){cart=cart.filter(x=>String(x.id)!==String(id));saveCart();}
+async function renderCart(){
+  document.querySelectorAll('[data-cart-count]').forEach(el=>el.textContent=cart.reduce((a,b)=>a+b.qty,0));
+  const root=document.querySelector('#cartItems');
+  if(!cart.length){root.innerHTML='<p style="color:#777">Таны сагс хоосон байна.</p>';return;}
+  const ids=cart.map(x=>x.id);
+  const {data}=await sb.from('products').select('*').in('id',ids);
+  const list=data||[];
+  root.innerHTML=cart.map(i=>{
+    const p=list.find(x=>String(x.id)===String(i.id));if(!p)return '';
+    const price=Number(p.sale_price??p.price??0);
+    return `<div class="cart-item">
+      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="">
+      <div class="cart-item-main">
+        <b>${Kenko.escape(p.name)}</b>
+        <div class="cart-unit-price">${money(price)}</div>
+        <div class="cart-qty-controls">
+          <button type="button" onclick="changeCartQty('${p.id}',-1)">−</button>
+          <span>${i.qty}</span>
+          <button type="button" onclick="changeCartQty('${p.id}',1)">+</button>
+        </div>
+        <button type="button" class="cart-remove" onclick="removeFromCart('${p.id}')">Устгах</button>
+      </div>
+      <div class="cart-line-total">${money(price*i.qty)}</div>
+    </div>`;
+  }).join('');
+}
+function addToCart(){
+  const found=cart.find(x=>String(x.id)===String(product.id));
+  if(found)found.qty++;else cart.push({id:product.id,qty:1});
+  saveCart();openCart();
+}
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  renderCart();
+  const id = new URLSearchParams(location.search).get('id');
+  const {data,error} = await sb.from('products').select('*').eq('id',id).single();
+  if(error || !data){document.querySelector('.product-detail').innerHTML='<p>Бүтээгдэхүүн олдсонгүй.</p>';return;}
+  product=data;
+  pImage.alt=data.name;
+  pImage.src=data.image_url || 'assets/product-1.svg';
+  pBrand.textContent=data.brand || '';
+  pName.textContent=data.name;
+  pPrice.innerHTML=data.sale_price != null ?`<span class="old">${money(data.price)}</span>${money(data.sale_price)}`:money(data.price);
+  renderStructuredText(pDesc, data.description);
+  renderStructuredText(pUsage, data.usage);
+  // Only show the ingredients section when it has content in Supabase.
+  ingredientsSection.hidden = !String(data.ingredients || '').trim();
+  if (!ingredientsSection.hidden) renderStructuredText(pIngredients, data.ingredients);
+  if(['OTC','RX'].includes(data.prescription_type)){
+    pPrescriptionBadge.textContent=data.prescription_type==='RX'?'ЖОРООР ОЛГОНО':'ЖОРГҮЙ';
+    pPrescriptionBadge.className='prescription-badge detail-badge '+(data.prescription_type==='RX'?'rx':'otc');
+    pPrescriptionBadge.style.display='inline-flex';
+  }
+  addBtn.onclick=addToCart;
+});
+</script>
+</body>
+</html>

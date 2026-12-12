@@ -1,0 +1,1 @@
+Browser check: Node.js, Playwright package and installed Microsoft Edge required. Run node verification/browser-check.cjs. Database replies are fixtures. Notification check: Node.js 24; run node verification/notifications-check.mjs. No real network messages are sent. SQL execution and live delivery tests remain pending.

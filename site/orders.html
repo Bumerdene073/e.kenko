@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KENKŌ Admin — Захиалгууд</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topbar">KENKŌ ADMIN · ORDERS</div>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">KENK<span>Ō</span></a>
+    <nav class="nav">
+      <a href="orders.html"><b>Orders</b></a>
+      <a href="admin.html#productsAdmin">Products</a>
+      <a href="admin.html#categoriesAdmin">Categories</a>
+      <a href="admin.html#menuAdmin">Menu</a>
+      <a href="admin.html#settingsAdmin">Settings</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main class="admin-wrap orders-page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">ORDERS</div>
+      <h2>Захиалгын удирдлага</h2>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="small-btn" id="refreshBtn">Шинэчлэх</button>
+      <a class="btn ghost" href="admin.html">Admin руу буцах</a>
+    </div>
+  </div>
+
+  <section class="orders-toolbar panel">
+    <div class="field" style="margin:0">
+      <label>Хайх</label>
+      <input id="orderSearch" placeholder="Захиалгын №, нэр, утас...">
+    </div>
+    <div class="field" style="margin:0">
+      <label>Захиалгын төлөв</label>
+      <select id="statusFilter">
+        <option value="">Бүгд</option>
+        <option value="new">Шинэ</option>
+        <option value="confirmed">Баталгаажсан</option>
+        <option value="shipping">Хүргэлтэд</option>
+        <option value="completed">Дууссан</option>
+        <option value="cancelled">Цуцалсан</option>
+      </select>
+    </div>
+    <div class="field" style="margin:0">
+      <label>Төлбөр</label>
+      <select id="paymentFilter">
+        <option value="">Бүгд</option>
+        <option value="pending">Хүлээгдэж</option>
+        <option value="paid">Төлөгдсөн</option>
+        <option value="cancelled">Цуцалсан</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div id="ordersMessage" class="section-note"></div>
+    <div id="ordersList"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="store-utils.js"></script>
+<script>
+const sb = supabase.createClient(window.KENKO_SUPABASE.url, window.KENKO_SUPABASE.key);
+let allOrders = [];
+
+const money = n => new Intl.NumberFormat('mn-MN').format(Number(n || 0)) + '₮';
+const fmtDate = v => {
+  try { return new Date(v).toLocaleString('mn-MN'); } catch(e) { return v || ''; }
+};
+
+async function requireAdmin(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session || !await Kenko.isAdmin(sb)){
+    location.href = 'admin.html';
+    return false;
+  }
+  return true;
+}
+
+async function loadOrders(){
+  ordersMessage.textContent = 'Уншиж байна...';
+
+  const {data,error} = await sb
+    .from('orders')
+    .select('*, order_items(*)')
+    .order('created_at',{ascending:false})
+    .limit(300);
+
+  if(error){
+    ordersMessage.textContent = error.message;
+    ordersList.innerHTML = '';
+    return;
+  }
+
+  allOrders = data || [];
+  ordersMessage.textContent = `${allOrders.length} захиалга`;
+  renderOrders();
+}
+
+function renderOrders(){
+  const q = orderSearch.value.trim().toLowerCase();
+  const sf = statusFilter.value;
+  const pf = paymentFilter.value;
+
+  const list = allOrders.filter(o => {
+    const hay = `${o.id} ${o.customer_name||''} ${o.phone||''} ${o.address||''}`.toLowerCase();
+    return (!q || hay.includes(q)) &&
+           (!sf || o.order_status === sf) &&
+           (!pf || o.payment_status === pf);
+  });
+
+  if(!list.length){
+    ordersList.innerHTML = '<p style="color:#777;padding:24px 0">Тохирох захиалга алга.</p>';
+    return;
+  }
+
+  ordersList.innerHTML = list.map(o => {
+    const items = (o.order_items || []).map(i => `
+      <div class="order-product-line">
+        <span>${escapeHtml(i.product_name || '')} × ${Number(i.quantity||0)}</span>
+        <b>${money(i.line_total)}</b>
+      </div>
+    `).join('');
+
+    return `
+      <article class="order-card">
+        <div class="order-card-head">
+          <div>
+            <div class="eyebrow">ORDER #${o.id}</div>
+            <h3>${escapeHtml(o.customer_name || '')}</h3>
+            <div class="order-meta">${escapeHtml(o.phone || '')} · ${fmtDate(o.created_at)}</div>
+          </div>
+          <div class="order-amount">${money(o.total_amount)}</div>
+        </div>
+
+        <div class="order-info-grid">
+          <div><span>Хаяг</span><b>${escapeHtml(o.address || '-')}</b></div>
+          <div><span>Төлбөрийн арга</span><b>${o.payment_method === 'qpay' ? 'QPay' : 'Дансаар'}</b></div>
+          <div><span>Тайлбар</span><b>${escapeHtml(o.note || '-')}</b></div>
+        </div>
+
+        <details class="order-details">
+          <summary>Бүтээгдэхүүнүүд (${(o.order_items||[]).length})</summary>
+          <div class="order-products">${items || '<p>Мэдээлэл алга.</p>'}</div>
+        </details>
+
+        <div class="order-actions">
+          <label>
+            <span>Төлбөр</span>
+            <select onchange="updateOrder(${o.id}, 'payment_status', this.value)">
+              <option value="pending" ${o.payment_status==='pending'?'selected':''}>Хүлээгдэж</option>
+              <option value="paid" ${o.payment_status==='paid'?'selected':''}>Төлөгдсөн</option>
+              <option value="cancelled" ${o.payment_status==='cancelled'?'selected':''}>Цуцалсан</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Захиалга</span>
+            <select onchange="updateOrder(${o.id}, 'order_status', this.value)">
+              <option value="new" ${o.order_status==='new'?'selected':''}>Шинэ</option>
+              <option value="confirmed" ${o.order_status==='confirmed'?'selected':''}>Баталгаажсан</option>
+              <option value="shipping" ${o.order_status==='shipping'?'selected':''}>Хүргэлтэд</option>
+              <option value="completed" ${o.order_status==='completed'?'selected':''}>Дууссан</option>
+              <option value="cancelled" ${o.order_status==='cancelled'?'selected':''}>Цуцалсан</option>
+            </select>
+          </label>
+
+          <button class="danger-btn" onclick="deleteOrder(${o.id})">Захиалга устгах</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function escapeHtml(value){
+  return String(value ?? '')
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+
+window.updateOrder = async (id, field, value) => {
+  const payload = {};
+  payload[field] = value;
+
+  const {error} = await sb.from('orders').update(payload).eq('id',id).select('id').single();
+  if(error){
+    alert('Хадгалахад алдаа: ' + error.message);
+    await loadOrders();
+    return;
+  }
+
+  const o = allOrders.find(x => x.id === id);
+  if(o) o[field] = value;
+  renderOrders();
+};
+
+window.deleteOrder = async id => {
+  const order = allOrders.find(x => x.id === id);
+  const label = order ? `#${id} · ${order.customer_name}` : `#${id}`;
+
+  if(!confirm(`${label} захиалгыг бүр мөсөн устгах уу?\n\nЭнэ үйлдлийг буцаах боломжгүй.`)) return;
+
+  const {error} = await sb.from('orders').delete().eq('id',id).select('id').single();
+  if(error){
+    alert('Устгаж чадсангүй: ' + error.message);
+    return;
+  }
+
+  allOrders = allOrders.filter(x => x.id !== id);
+  ordersMessage.textContent = `${allOrders.length} захиалга`;
+  renderOrders();
+};
+
+refreshBtn.onclick = loadOrders;
+orderSearch.addEventListener('input', renderOrders);
+statusFilter.addEventListener('change', renderOrders);
+paymentFilter.addEventListener('change', renderOrders);
+
+logoutBtn.onclick = async () => {
+  await sb.auth.signOut();
+  location.href = 'admin.html';
+};
+
+(async()=>{
+  if(await requireAdmin()) await loadOrders();
+})();
+</script>
+</body>
+</html>

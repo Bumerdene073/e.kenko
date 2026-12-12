@@ -1,0 +1,117 @@
+<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KENKŌ — Захиалга</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="topbar">KENKŌ · ЗАХИАЛГА ИЛГЭЭХ</div>
+<header class="header"><div class="header-inner"><a class="logo" href="index.html">KENK<span>Ō</span></a><nav class="nav"><a href="index.html">Дэлгүүр</a></nav><div class="actions"><a class="icon-btn" href="index.html">← Буцах</a></div></div></header>
+<main class="checkout-wrap">
+<section class="checkout-main"><div class="eyebrow">CHECKOUT</div><h1>Захиалгын мэдээлэл</h1>
+<form id="checkoutForm" class="panel">
+<div class="field"><label>Нэр *</label><input id="customerName" required></div>
+<div class="field"><label>Утас *</label><input id="phone" required></div>
+<div class="field"><label>Хүргэлтийн хаяг</label><textarea id="address" rows="3"></textarea></div>
+<div class="field"><label>Нэмэлт тайлбар</label><textarea id="note" rows="3"></textarea></div>
+<h3 style="margin-top:28px">Төлбөрийн арга</h3>
+<label class="payment-option"><input type="radio" name="payment" value="bank" checked><span>Дансаар шилжүүлэх</span></label>
+<label class="payment-option"><input type="radio" name="payment" value="qpay"><span>QPay QR</span></label>
+<div id="paymentInfo" class="payment-box"></div>
+<p id="minimumOrderMessage" aria-live="polite">Захиалгын доод дүн: 100,000₮.</p>
+<button class="btn" type="submit" style="width:100%;margin-top:20px">ЗАХИАЛГА ИЛГЭЭХ</button>
+<p id="checkoutMsg" style="font-size:13px;color:#777"></p>
+</form></section>
+<aside class="checkout-summary panel"><h3>Таны захиалга</h3><div id="checkoutItems"></div><div class="checkout-total"><span>Нийт</span><strong id="checkoutTotal">0₮</strong></div></aside>
+</main>
+<div id="successBox" class="success-overlay" style="display:none"><div class="success-card"><div class="eyebrow">KENKŌ ORDER</div><h2>Захиалга амжилттай бүртгэгдлээ</h2><p>Захиалгын дугаар: <strong id="orderNumber"></strong></p><p>Төлбөрөө хийсний дараа бид захиалгыг баталгаажуулна.</p><a class="btn" href="index.html">Дэлгүүр рүү буцах</a></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="store-utils.js"></script>
+<script>
+const sb=supabase.createClient(window.KENKO_SUPABASE.url,window.KENKO_SUPABASE.key);
+const money=n=>new Intl.NumberFormat('mn-MN').format(Number(n||0))+'₮';
+const MINIMUM_ORDER=100000;
+let ready=false, submitting=false;
+let cart=Kenko.readCart(),products=[],settings={},total=0;
+async function loadCheckout(){
+  if(!cart.length){checkoutItems.innerHTML='<p>Сагс хоосон байна.</p>';checkoutTotal.textContent=money(0);checkoutForm.style.display='none';return;}
+  checkoutForm.style.display='block';
+  const ids=cart.map(x=>x.id);
+  const [pr,sr]=await Promise.all([sb.from('products').select('*').in('id',ids),sb.from('store_settings').select('*').eq('id',1).single()]);
+  if(pr.error){checkoutMsg.textContent=pr.error.message;return;}
+  products=pr.data||[];settings=sr.data||{};renderCheckoutCart();renderPayment();ready=true;
+  if(sr.error) checkoutMsg.textContent='Төлбөрийн тохиргоог уншиж чадсангүй: '+sr.error.message;
+}
+function saveCheckoutCart(){
+  localStorage.setItem('kenko_cart',JSON.stringify(cart));
+  renderCheckoutCart();
+  if(!cart.length)checkoutForm.style.display='none';
+}
+function changeCheckoutQty(id,delta){
+  const item=cart.find(x=>String(x.id)===String(id));if(!item)return;
+  item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>String(x.id)!==String(id));saveCheckoutCart();
+}
+function removeCheckoutItem(id){
+  cart=cart.filter(x=>String(x.id)!==String(id));saveCheckoutCart();
+}
+function renderCheckoutCart(){
+  total=0;
+  if(!cart.length){checkoutItems.innerHTML='<p>Сагс хоосон байна.</p>';checkoutTotal.textContent=money(0);updateMinimumOrder();return;}
+  checkoutItems.innerHTML=cart.map(i=>{
+    const p=products.find(x=>String(x.id)===String(i.id));if(!p)return `<div class="checkout-item"><p>Бүтээгдэхүүн #${Kenko.escape(i.id)} худалдаалагдахгүй байна.</p><button type="button" class="cart-remove" onclick="removeCheckoutItem('${i.id}')">Устгах</button></div>`;
+    const price=Number(p.sale_price??p.price??0),line=price*i.qty;total+=line;
+    return `<div class="checkout-item">
+      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="">
+      <div class="checkout-item-info">
+        <b>${Kenko.escape(p.name)}</b>
+        <div style="color:#777;margin-top:6px">${money(price)} / ш</div>
+        <div class="cart-qty-controls checkout-qty">
+          <button type="button" onclick="changeCheckoutQty('${p.id}',-1)">−</button>
+          <span>${i.qty}</span>
+          <button type="button" onclick="changeCheckoutQty('${p.id}',1)">+</button>
+        </div>
+        <button type="button" class="cart-remove" onclick="removeCheckoutItem('${p.id}')">Устгах</button>
+      </div>
+      <div class="cart-line-total">${money(line)}</div>
+    </div>`;
+  }).join('');
+  checkoutTotal.textContent=money(total);
+  updateMinimumOrder();
+}
+function updateMinimumOrder(){
+  const remaining=Math.max(0,MINIMUM_ORDER-total);
+  minimumOrderMessage.textContent=remaining>0
+    ? `Захиалгын доод дүн ${money(MINIMUM_ORDER)}. Та ${money(remaining)}-ийн бүтээгдэхүүн нэмж сонгоно уу.`
+    : `Захиалгын доод дүн ${money(MINIMUM_ORDER)} — таны захиалгыг илгээх боломжтой.`;
+  checkoutForm.querySelector('[type="submit"]').disabled=remaining>0 || submitting;
+}
+function renderPayment(){
+  const method=document.querySelector('input[name="payment"]:checked')?.value||'bank';
+  paymentInfo.innerHTML=method==='qpay'
+  ? `<h4>QPay QR</h4>${settings.qpay_qr_url?`<img class="qpay-img" src="${Kenko.escape(Kenko.url(settings.qpay_qr_url, ""))}">`:'<p>QPay QR зураг оруулаагүй байна.</p>'}${settings.payment_note?`<p>${Kenko.escape(settings.payment_note)}</p>`:''}`
+  : `<h4>Дансаар шилжүүлэх</h4><p><b>Банк:</b> ${Kenko.escape(settings.bank_name||'-')}</p><p><b>Данс эзэмшигч:</b> ${Kenko.escape(settings.account_name||'-')}</p><p><b>Данс:</b> ${Kenko.escape(settings.account_number||'-')}</p>${settings.iban?`<p><b>IBAN:</b> ${Kenko.escape(settings.iban)}</p>`:''}${settings.payment_note?`<p>${Kenko.escape(settings.payment_note)}</p>`:''}`;
+}
+
+document.querySelectorAll('input[name="payment"]').forEach(r=>r.addEventListener('change',renderPayment));
+checkoutForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(submitting)return;
+ if(total<MINIMUM_ORDER){updateMinimumOrder();return;}
+ if(!ready || !cart.length || cart.some(i=>!products.some(p=>String(p.id)===String(i.id)))){
+   checkoutMsg.textContent='Сагсаа шалгана уу. Худалдаалагдахгүй бүтээгдэхүүнийг хасах шаардлагатай.';return;
+ }
+ const payment=document.querySelector('input[name="payment"]:checked').value;
+ if(payment==='qpay' ? !settings.qpay_qr_url : !settings.bank_name || !settings.account_number || !settings.account_name){
+   checkoutMsg.textContent='Сонгосон төлбөрийн мэдээлэл дутуу байна. Дэлгүүртэй холбогдоно уу.';return;
+ }
+ submitting=true;const button=checkoutForm.querySelector('[type="submit"]');button.disabled=true;
+ checkoutMsg.textContent='Захиалга илгээж байна...';
+ try{
+  const result=await sb.rpc('kenko_create_order', {
+    p_customer_name:customerName.value.trim(),p_phone:phone.value.trim(),
+    p_address:address.value.trim()||null,p_note:note.value.trim()||null,p_payment_method:payment,
+    p_items:cart.map(i=>({product_id:i.id,quantity:i.qty}))
+  });
+  if(result.error)throw result.error;
+  if(result.data==null)throw new Error('Захиалгын дугаар ирсэнгүй. Дахин илгээхээс өмнө дэлгүүртэй холбогдоно уу.');
+  localStorage.removeItem('kenko_cart');cart=[];ready=false;
+  orderNumber.textContent='#'+result.data;successBox.style.display='flex';checkoutMsg.textContent='';
+ }catch(err){checkoutMsg.textContent=err.message;}
+ finally{submitting=false;updateMinimumOrder();}
+
+});
+loadCheckout();
+</script></body></html>

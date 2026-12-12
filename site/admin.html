@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KENKŌ Admin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topbar">KENKŌ ADMIN</div>
+
+<div id="loginView" class="admin-wrap" style="max-width:520px">
+  <section class="panel">
+    <div class="eyebrow">ADMIN LOGIN</div>
+    <h2>Нэвтрэх</h2>
+    <div class="field"><label>Email</label><input id="loginEmail" type="email"></div>
+    <div class="field"><label>Password</label><input id="loginPassword" type="password"></div>
+    <button class="btn" id="loginBtn" style="width:100%">Нэвтрэх</button>
+    <p id="loginMsg" style="font-size:13px;color:#777"></p>
+  </section>
+</div>
+
+<div id="adminView" style="display:none">
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">KENK<span>Ō</span></a>
+    <nav class="nav">
+      <a href="orders.html">Orders</a>
+      <a href="#productsAdmin">Products</a>
+      <a href="#categoriesAdmin">Categories</a>
+      <a href="#menuAdmin">Menu</a>
+      <a href="#settingsAdmin">Settings</a>
+    </nav>
+    <div class="actions"><button class="icon-btn" id="logoutBtn">Logout</button></div>
+  </div>
+</header>
+
+<main class="admin-wrap">
+  <div class="section-head">
+    <div><div class="eyebrow">CLOUD ADMIN</div><h2>KENKŌ Store</h2></div>
+    <a class="btn ghost" href="index.html">Дэлгүүр харах</a>
+  </div>
+<div class="admin-grid" id="productsAdmin">
+    <section class="panel">
+      <h3 id="formTitle">Шинэ бүтээгдэхүүн</h3>
+      <form id="productForm">
+        <div class="field"><label>Slug</label><input id="slug" required placeholder="dhc-vitamin-c"></div>
+        <div class="field"><label>Нэр</label><input id="name" required></div>
+        <div class="field"><label>Брэнд</label><input id="brand"></div>
+        <div class="field"><label>Ангилал</label>
+          <select id="category"><option value="">Ангилал сонгох...</option></select>
+        </div>
+        <div class="field"><label>Үнэ</label><input id="price" type="number" required></div>
+        <div class="field"><label>Хямдарсан үнэ</label><input id="salePrice" type="number"></div>
+        <div class="field"><label>Badge</label><input id="badge" placeholder="Шинэ / Онцлох / Хямдрал"></div>
+        <div class="field">
+          <label>Жорын төрөл</label>
+          <select id="prescriptionType">
+            <option value="">Сонгохгүй</option>
+            <option value="OTC">ЖОРГҮЙ</option>
+            <option value="RX">ЖОРООР ОЛГОНО</option>
+          </select>
+        </div>
+        <div class="field"><label>Бүтээгдэхүүний зураг</label><input id="imageFile" type="file" accept="image/*"></div>
+        <div class="field"><label>Одоогийн image URL</label><input id="imageUrl" readonly></div>
+        <div class="field"><label>Тайлбар</label><textarea id="description" rows="3"></textarea></div>
+        <div class="field"><label>Хэрэглэх заавар</label><textarea id="usage" rows="3"></textarea></div>
+        <div class="field"><label for="ingredients">Найрлага</label><textarea id="ingredients" rows="4" placeholder="Найрлагыг мөр мөрөөр бичнэ. Жишээ: • Глюкозамин 1500 мг"></textarea></div>
+        <div class="field"><label>Үлдэгдэл</label><input id="stock" type="number" value="0"></div>
+        <div class="field"><label><input id="isActive" type="checkbox" checked> Сайт дээр харуулах</label></div>
+        <button class="btn" type="submit" style="width:100%">Хадгалах</button>
+        <button class="small-btn" type="button" id="cancelEdit" style="width:100%;margin-top:8px;display:none">Цуцлах</button>
+      </form>
+      <p id="productMsg" style="font-size:13px;color:#777"></p>
+    </section>
+
+    <section class="panel">
+      <h3>Бүтээгдэхүүн</h3>
+      <div id="adminList" class="admin-list"></div>
+    </section>
+  </div>
+
+
+  <section class="panel" id="categoriesAdmin" style="margin-top:30px">
+    <div class="section-head" style="margin-bottom:18px">
+      <div>
+        <div class="eyebrow">CATEGORIES</div>
+        <h3 style="margin:6px 0 0">Ангилал удирдах</h3>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div>
+        <form id="categoryForm">
+          <input type="hidden" id="categoryEditId">
+          <div class="field">
+            <label>Ангиллын нэр</label>
+            <input id="categoryName" required placeholder="Жишээ: Амны хөндийн арчилгаа">
+          </div>
+          <div class="field">
+            <label>Slug</label>
+            <input id="categorySlug" required placeholder="amny-hondiin-archilgaa">
+          </div>
+          <div class="field">
+            <label>Дараалал</label>
+            <input id="categorySort" type="number" value="0">
+          </div>
+          <div class="field">
+            <label><input id="categoryActive" type="checkbox" checked> Сайт дээр харуулах</label>
+          </div>
+          <button class="btn" type="submit" style="width:100%">Ангилал хадгалах</button>
+          <button class="small-btn" type="button" id="categoryCancel" style="width:100%;margin-top:8px;display:none">Цуцлах</button>
+        </form>
+        <p id="categoryMsg" style="font-size:13px;color:#777"></p>
+      </div>
+
+      <div>
+        <div id="categoryList" class="admin-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="menuAdmin" style="margin-top:30px">
+    <div class="section-head" style="margin-bottom:18px">
+      <div><div class="eyebrow">TOP MENU</div><h3 style="margin:6px 0 0">Дээд цэс удирдах</h3></div>
+    </div>
+    <div class="admin-grid">
+      <div>
+        <form id="menuForm">
+          <input type="hidden" id="menuEditId">
+          <div class="field"><label>Цэсний нэр</label><input id="menuLabel" required placeholder="Жишээ: Шинэ"></div>
+          <div class="field"><label>Холбоос</label><input id="menuLink" required value="#shop" placeholder="#shop эсвэл https://..."></div>
+          <div class="field"><label>Дараалал</label><input id="menuSort" type="number" value="0"></div>
+          <div class="field"><label><input id="menuActive" type="checkbox" checked> Сайт дээр харуулах</label></div>
+          <button class="btn" type="submit" style="width:100%">Цэс хадгалах</button>
+          <button class="small-btn" type="button" id="menuCancel" style="width:100%;margin-top:8px;display:none">Цуцлах</button>
+        </form>
+        <p id="menuMsg" style="font-size:13px;color:#777"></p>
+      </div>
+      <div><div id="menuList" class="admin-list"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="settingsAdmin" style="margin-top:30px">
+    <div class="section-head" style="margin-bottom:18px">
+      <div>
+        <div class="eyebrow">STORE SETTINGS</div>
+        <h3 style="margin:6px 0 0">Лого, banner, төлбөр</h3>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div>
+        <h4>Branding</h4>
+
+        <div class="field">
+          <label>Logo зураг</label>
+          <input id="logoFile" type="file" accept="image/*">
+          <img id="logoPreview" style="max-width:220px;max-height:90px;margin-top:10px;display:none">
+        </div>
+
+        <div class="field"><label>Дээд хар мөрийн текст</label><input id="announcementText"></div>
+        <div class="field"><label>Hero гарчиг</label><input id="heroTitle"></div>
+        <div class="field"><label>Hero тайлбар</label><textarea id="heroSubtitle" rows="3"></textarea></div>
+        <div class="field"><label>Hero товчны текст</label><input id="heroButtonText"></div>
+        <div class="field"><label>Hero товчны холбоос</label><input id="heroButtonLink" placeholder="#shop"></div>
+
+        <div class="field">
+          <label>Hero banner зураг</label>
+          <input id="heroFile" type="file" accept="image/*">
+          <img id="heroPreview" style="width:100%;max-height:220px;object-fit:cover;margin-top:10px;display:none">
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:28px 0">
+
+        <h4>Promo banner</h4>
+        <div class="field"><label>Promo гарчиг</label><input id="promoTitle"></div>
+        <div class="field"><label>Promo тайлбар</label><textarea id="promoSubtitle" rows="3"></textarea></div>
+        <div class="field"><label>Promo товчны текст</label><input id="promoButtonText"></div>
+        <div class="field"><label>Promo товчны холбоос</label><input id="promoButtonLink"></div>
+
+        <div class="field">
+          <label>Promo banner зураг</label>
+          <input id="promoFile" type="file" accept="image/*">
+          <img id="promoPreview" style="width:100%;max-height:220px;object-fit:cover;margin-top:10px;display:none">
+        </div>
+
+        <div class="field"><label>Footer текст</label><input id="footerText"></div>
+      </div>
+
+      <div>
+        <h4>Payment</h4>
+        <div class="field"><label>Банкны нэр</label><input id="bankName"></div>
+        <div class="field"><label>Данс эзэмшигч</label><input id="accountName"></div>
+        <div class="field"><label>Дансны дугаар</label><input id="accountNumber"></div>
+        <div class="field"><label>IBAN</label><input id="iban"></div>
+        <div class="field"><label>Төлбөрийн тайлбар</label><textarea id="paymentNote" rows="4"></textarea></div>
+
+        <div class="field">
+          <label>QPay QR зураг</label>
+          <input id="qpayFile" type="file" accept="image/*">
+          <img id="qpayPreview" style="max-width:220px;max-height:220px;margin-top:10px;display:none">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" id="saveSettings">Settings хадгалах</button>
+    <p id="settingsMsg" style="font-size:13px;color:#777"></p>
+  </section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="store-utils.js"></script>
+<script>
+const sb = supabase.createClient(window.KENKO_SUPABASE.url, window.KENKO_SUPABASE.key);
+let editingId = null;
+let currentSettings = null;
+
+const el = {
+  loginView: document.getElementById('loginView'),
+  adminView: document.getElementById('adminView'),
+  loginEmail: document.getElementById('loginEmail'),
+  loginPassword: document.getElementById('loginPassword'),
+  loginBtn: document.getElementById('loginBtn'),
+  loginMsg: document.getElementById('loginMsg'),
+  logoutBtn: document.getElementById('logoutBtn'),
+
+  productForm: document.getElementById('productForm'),
+  formTitle: document.getElementById('formTitle'),
+  slug: document.getElementById('slug'),
+  productName: document.getElementById('name'),
+  brand: document.getElementById('brand'),
+  category: document.getElementById('category'),
+  price: document.getElementById('price'),
+  salePrice: document.getElementById('salePrice'),
+  badge: document.getElementById('badge'),
+  prescriptionType: document.getElementById('prescriptionType'),
+  imageFile: document.getElementById('imageFile'),
+  imageUrl: document.getElementById('imageUrl'),
+  description: document.getElementById('description'),
+  usage: document.getElementById('usage'),
+  ingredients: document.getElementById('ingredients'),
+  stock: document.getElementById('stock'),
+  isActive: document.getElementById('isActive'),
+  cancelEdit: document.getElementById('cancelEdit'),
+  productMsg: document.getElementById('productMsg'),
+  adminList: document.getElementById('adminList'),
+
+  categoryForm: document.getElementById('categoryForm'),
+  categoryEditId: document.getElementById('categoryEditId'),
+  categoryName: document.getElementById('categoryName'),
+  categorySlug: document.getElementById('categorySlug'),
+  categorySort: document.getElementById('categorySort'),
+  categoryActive: document.getElementById('categoryActive'),
+  categoryCancel: document.getElementById('categoryCancel'),
+  categoryMsg: document.getElementById('categoryMsg'),
+  categoryList: document.getElementById('categoryList'),
+
+  logoFile: document.getElementById('logoFile'),
+  logoPreview: document.getElementById('logoPreview'),
+  announcementText: document.getElementById('announcementText'),
+  heroTitle: document.getElementById('heroTitle'),
+  heroSubtitle: document.getElementById('heroSubtitle'),
+  heroButtonText: document.getElementById('heroButtonText'),
+  heroButtonLink: document.getElementById('heroButtonLink'),
+  heroFile: document.getElementById('heroFile'),
+  heroPreview: document.getElementById('heroPreview'),
+
+  promoTitle: document.getElementById('promoTitle'),
+  promoSubtitle: document.getElementById('promoSubtitle'),
+  promoButtonText: document.getElementById('promoButtonText'),
+  promoButtonLink: document.getElementById('promoButtonLink'),
+  promoFile: document.getElementById('promoFile'),
+  promoPreview: document.getElementById('promoPreview'),
+  footerText: document.getElementById('footerText'),
+
+  bankName: document.getElementById('bankName'),
+  accountName: document.getElementById('accountName'),
+  accountNumber: document.getElementById('accountNumber'),
+  iban: document.getElementById('iban'),
+  paymentNote: document.getElementById('paymentNote'),
+  qpayFile: document.getElementById('qpayFile'),
+  qpayPreview: document.getElementById('qpayPreview'),
+  saveSettings: document.getElementById('saveSettings'),
+  settingsMsg: document.getElementById('settingsMsg')
+,
+  menuForm: document.getElementById('menuForm'),
+  menuEditId: document.getElementById('menuEditId'),
+  menuLabel: document.getElementById('menuLabel'),
+  menuLink: document.getElementById('menuLink'),
+  menuSort: document.getElementById('menuSort'),
+  menuActive: document.getElementById('menuActive'),
+  menuCancel: document.getElementById('menuCancel'),
+  menuMsg: document.getElementById('menuMsg'),
+  menuList: document.getElementById('menuList')};
+
+async function requireSession(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(session && await Kenko.isAdmin(sb)){el.loginView.style.display='none';el.adminView.style.display='block';await loadAll();}
+  else{el.loginView.style.display='block';el.adminView.style.display='none';if(session) el.loginMsg.textContent='Админ эрх олгогдоогүй эсвэл SQL тохиргоо дутуу байна.';}
+}
+
+el.loginBtn.onclick = async ()=>{
+  el.loginMsg.textContent='Нэвтэрч байна...';
+  const {error}=await sb.auth.signInWithPassword({email:el.loginEmail.value,password:el.loginPassword.value});
+  el.loginMsg.textContent=error?error.message:'Амжилттай';
+  if(!error) requireSession();
+};
+
+el.logoutBtn.onclick = async ()=>{await sb.auth.signOut();location.reload();};
+
+async function uploadFile(file, folder){
+  if(!file) return null;
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const {error}=await sb.storage.from('product-images').upload(path,file,{upsert:false});
+  if(error) throw error;
+  return sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+}
+
+async function loadProducts(){
+  const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});
+  if(error){el.adminList.textContent=error.message;return;}
+  el.adminList.innerHTML=(data||[]).map(p=>`
+    <div class="admin-row">
+      <div><b>${Kenko.escape(p.name)}</b><div style="color:#777;font-size:12px">${Kenko.escape(p.brand||'')} · ${Kenko.escape(p.category||'')}</div></div>
+      <div>${new Intl.NumberFormat('mn-MN').format(p.sale_price??p.price??0)}₮</div>
+      <div><button class="small-btn" onclick="editProduct(${p.id})">Засах</button> <button class="small-btn" onclick="deleteProduct(${p.id})">Устгах</button></div>
+    </div>`).join('') || '<p>Бүтээгдэхүүн алга.</p>';
+  window._products=data||[];
+}
+
+function resetForm(){
+  editingId=null;el.productForm.reset();el.isActive.checked=true;el.prescriptionType.value='';el.imageUrl.value='';el.formTitle.textContent='Шинэ бүтээгдэхүүн';
+  el.cancelEdit.style.display='none';
+}
+
+window.editProduct = id=>{
+  const p=(window._products||[]).find(x=>x.id===id);if(!p)return;
+  editingId=id;el.formTitle.textContent='Бүтээгдэхүүн засах';el.cancelEdit.style.display='block';
+  el.slug.value=p.slug||'';el.productName.value=p.name||'';el.brand.value=p.brand||'';if(p.category && !Array.from(el.category.options).some(o=>o.value===p.category)) el.category.add(new Option(p.category,p.category));el.category.value=p.category||'';
+  el.price.value=p.price||0;el.salePrice.value=p.sale_price??'';el.badge.value=p.badge||'';el.prescriptionType.value=p.prescription_type||'';el.imageUrl.value=p.image_url||'';
+  el.description.value=p.description||'';el.usage.value=p.usage||'';el.ingredients.value=p.ingredients||'';el.stock.value=p.stock||0;el.isActive.checked=!!p.is_active;
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+window.deleteProduct = async id=>{
+  if(!confirm('Энэ бүтээгдэхүүнийг устгах уу?')) return;
+  const {error}=await sb.from('products').delete().eq('id',id).select('id').single();
+  if(error) alert(error.message); else loadProducts();
+};
+
+el.cancelEdit.onclick=resetForm;
+
+el.productForm.onsubmit = async e=>{
+  e.preventDefault();
+  el.productMsg.textContent='Хадгалж байна...';
+  try{
+    let img=el.imageUrl.value||null;
+    if(el.imageFile.files[0]) img=await uploadFile(el.imageFile.files[0],'products');
+
+    const payload={
+      slug:el.slug.value.trim(),name:el.productName.value.trim(),brand:el.brand.value.trim(),category:el.category.value,
+      price:Number(el.price.value||0),sale_price:el.salePrice.value?Number(el.salePrice.value):null,
+      badge:el.badge.value.trim()||null,prescription_type:el.prescriptionType.value||null,image_url:img,description:el.description.value.trim()||null,
+      usage:el.usage.value.trim()||null,ingredients:el.ingredients.value.trim()||null,stock:Number(el.stock.value||0),is_active:el.isActive.checked
+    };
+
+    let result;
+    if(editingId) result=await sb.from('products').update(payload).eq('id',editingId).select('id').single();
+    else result=await sb.from('products').insert(payload).select('id').single();
+
+    if(result.error) throw result.error;
+    el.productMsg.textContent='Хадгаллаа.';
+    resetForm();await loadProducts();
+  }catch(err){el.productMsg.textContent=err.message;}
+};
+
+
+function makeSlug(text){
+  return (text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g,'-')
+    .replace(/[^a-z0-9\u0400-\u04FF\-]+/g,'')
+    .replace(/\-+/g,'-');
+}
+
+async function loadCategories(){
+  const {data,error}=await sb
+    .from('categories')
+    .select('*')
+    .order('sort_order',{ascending:true})
+    .order('name',{ascending:true});
+
+  if(error){
+    el.categoryMsg.textContent=error.message;
+    return;
+  }
+
+  window._categories=data||[];
+
+  // Product form dropdown
+  const currentValue = el.category.value;
+  el.category.innerHTML='<option value="">Ангилал сонгох...</option>' +
+    (data||[])
+      .filter(c=>c.is_active || c.name===currentValue)
+      .map(c=>`<option value="${Kenko.escape(c.name)}">${Kenko.escape(c.name)}</option>`)
+      .join('');
+  if(currentValue && (data||[]).some(c=>c.name===currentValue)){
+    el.category.value=currentValue;
+  }
+
+  el.categoryList.innerHTML=(data||[]).map(c=>`
+    <div class="admin-row">
+      <div>
+        <b>${Kenko.escape(c.name)}</b>
+        <div style="color:#777;font-size:12px">
+          ${Kenko.escape(c.slug)} · Дараалал ${c.sort_order} ${c.is_active ? '' : '· Нууц'}
+        </div>
+      </div>
+      <div>${c.is_active ? 'Идэвхтэй' : 'Нууц'}</div>
+      <div>
+        <button class="small-btn" onclick="editCategory(${c.id})">Засах</button>
+        <button class="small-btn" onclick="deleteCategory(${c.id})">Устгах</button>
+      </div>
+    </div>
+  `).join('') || '<p>Ангилал алга.</p>';
+}
+
+function resetCategoryForm(){
+  el.categoryForm.reset();
+  el.categoryEditId.value='';
+  el.categorySort.value='0';
+  el.categoryActive.checked=true;
+  el.categoryCancel.style.display='none';
+  el.categoryMsg.textContent='';
+}
+
+el.categoryName.addEventListener('input',()=>{
+  if(!el.categoryEditId.value){
+    el.categorySlug.value=makeSlug(el.categoryName.value);
+  }
+});
+
+el.categoryForm.onsubmit=async e=>{
+  e.preventDefault();
+  el.categoryMsg.textContent='Хадгалж байна...';
+
+  const payload={
+    name:el.categoryName.value.trim(),
+    slug:el.categorySlug.value.trim(),
+    sort_order:Number(el.categorySort.value||0),
+    is_active:el.categoryActive.checked
+  };
+
+  try{
+    let result;
+    if(el.categoryEditId.value){
+      result=await sb.from('categories').update(payload).eq('id',Number(el.categoryEditId.value)).select('id').single();
+    }else{
+      result=await sb.from('categories').insert(payload).select('id').single();
+    }
+    if(result.error) throw result.error;
+
+    el.categoryMsg.textContent='Ангилал хадгаллаа.';
+    resetCategoryForm();
+    await loadCategories();
+  }catch(err){
+    el.categoryMsg.textContent=err.message;
+  }
+};
+
+window.editCategory=id=>{
+  const c=(window._categories||[]).find(x=>x.id===id);
+  if(!c)return;
+  el.categoryEditId.value=c.id;
+  el.categoryName.value=c.name||'';
+  el.categorySlug.value=c.slug||'';
+  el.categorySort.value=c.sort_order||0;
+  el.categoryActive.checked=!!c.is_active;
+  el.categoryCancel.style.display='block';
+  document.getElementById('categoriesAdmin').scrollIntoView({behavior:'smooth'});
+};
+
+window.deleteCategory=async id=>{
+  const c=(window._categories||[]).find(x=>x.id===id);
+  if(!c)return;
+
+  if(!confirm(`"${c.name}" ангиллыг устгах уу?\n\nТухайн ангилалтай бүтээгдэхүүнүүд устахгүй, зөвхөн ангиллын жагсаалтаас арилна.`)) return;
+
+  const {error}=await sb.from('categories').delete().eq('id',id).select('id').single();
+  if(error) alert(error.message);
+  else await loadCategories();
+};
+
+el.categoryCancel.onclick=resetCategoryForm;
+
+async function loadMenuItems(){
+  const {data,error}=await sb.from('menu_items').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
+  if(error){el.menuMsg.textContent=error.message;return;}
+  window._menuItems=data||[];
+  el.menuList.innerHTML=(data||[]).map(m=>`
+    <div class="admin-row">
+      <div><b>${Kenko.escape(m.label)}</b><div style="color:#777;font-size:12px">${Kenko.escape(m.link)} · Дараалал ${m.sort_order} ${m.is_active?'':'· Нууц'}</div></div>
+      <div>${m.is_active?'Идэвхтэй':'Нууц'}</div>
+      <div><button class="small-btn" onclick="editMenuItem(${m.id})">Засах</button> <button class="small-btn" onclick="deleteMenuItem(${m.id})">Устгах</button></div>
+    </div>`).join('') || '<p>Цэс алга.</p>';
+}
+function resetMenuForm(){
+  el.menuForm.reset(); el.menuEditId.value=''; el.menuLink.value='#shop'; el.menuSort.value='0'; el.menuActive.checked=true; el.menuCancel.style.display='none'; el.menuMsg.textContent='';
+}
+el.menuForm.onsubmit=async e=>{
+  e.preventDefault(); el.menuMsg.textContent='Хадгалж байна...';
+  const payload={label:el.menuLabel.value.trim(),link:Kenko.url(el.menuLink.value.trim()),sort_order:Number(el.menuSort.value||0),is_active:el.menuActive.checked};
+  try{
+    let r;
+    if(el.menuEditId.value) r=await sb.from('menu_items').update(payload).eq('id',Number(el.menuEditId.value)).select('id').single();
+    else r=await sb.from('menu_items').insert(payload).select('id').single();
+    if(r.error) throw r.error;
+    resetMenuForm(); el.menuMsg.textContent='Цэс хадгаллаа.'; await loadMenuItems();
+  }catch(err){el.menuMsg.textContent=err.message;}
+};
+window.editMenuItem=id=>{
+  const m=(window._menuItems||[]).find(x=>x.id===id); if(!m)return;
+  el.menuEditId.value=m.id; el.menuLabel.value=m.label||''; el.menuLink.value=m.link||'#shop'; el.menuSort.value=m.sort_order||0; el.menuActive.checked=!!m.is_active; el.menuCancel.style.display='block';
+  document.getElementById('menuAdmin').scrollIntoView({behavior:'smooth'});
+};
+window.deleteMenuItem=async id=>{
+  if(!confirm('Энэ цэсийг устгах уу?')) return;
+  const {error}=await sb.from('menu_items').delete().eq('id',id).select('id').single(); if(error) alert(error.message); else await loadMenuItems();
+};
+el.menuCancel.onclick=resetMenuForm;
+
+async function loadSettings(){
+  const {data,error}=await sb.from('store_settings').select('*').eq('id',1).single();
+  if(error){el.settingsMsg.textContent=error.message;return;}
+
+  currentSettings=data;
+
+  el.announcementText.value=data.announcement_text||'';
+  el.heroTitle.value=data.hero_title||'';
+  el.heroSubtitle.value=data.hero_subtitle||'';
+  el.heroButtonText.value=data.hero_button_text||'Худалдаж авах';
+  el.heroButtonLink.value=data.hero_button_link||'#shop';
+
+  el.promoTitle.value=data.promo_banner_title||'';
+  el.promoSubtitle.value=data.promo_banner_subtitle||'';
+  el.promoButtonText.value=data.promo_banner_button_text||'';
+  el.promoButtonLink.value=data.promo_banner_button_link||'';
+  el.footerText.value=data.footer_text||'';
+
+  el.bankName.value=data.bank_name||'';
+  el.accountName.value=data.account_name||'';
+  el.accountNumber.value=data.account_number||'';
+  el.iban.value=data.iban||'';
+  el.paymentNote.value=data.payment_note||'';
+
+  const showPreview=(img,url)=>{
+    if(url){img.src=url;img.style.display='block';}
+    else{img.removeAttribute('src');img.style.display='none';}
+  };
+
+  showPreview(el.logoPreview,data.logo_url);
+  showPreview(el.heroPreview,data.hero_image_url);
+  showPreview(el.promoPreview,data.promo_banner_image_url);
+  showPreview(el.qpayPreview,data.qpay_qr_url);
+}
+
+el.logoFile.onchange=()=>{if(el.logoFile.files[0]){el.logoPreview.src=URL.createObjectURL(el.logoFile.files[0]);el.logoPreview.style.display='block';}};
+el.heroFile.onchange=()=>{if(el.heroFile.files[0]){el.heroPreview.src=URL.createObjectURL(el.heroFile.files[0]);el.heroPreview.style.display='block';}};
+el.promoFile.onchange=()=>{if(el.promoFile.files[0]){el.promoPreview.src=URL.createObjectURL(el.promoFile.files[0]);el.promoPreview.style.display='block';}};
+el.qpayFile.onchange=()=>{if(el.qpayFile.files[0]){el.qpayPreview.src=URL.createObjectURL(el.qpayFile.files[0]);el.qpayPreview.style.display='block';}};
+
+el.saveSettings.onclick = async ()=>{
+  el.settingsMsg.textContent='Хадгалж байна...';
+
+  try{
+    let logo=currentSettings?.logo_url||null;
+    let hero=currentSettings?.hero_image_url||null;
+    let promo=currentSettings?.promo_banner_image_url||null;
+    let qr=currentSettings?.qpay_qr_url||null;
+
+    if(el.logoFile.files[0]) logo=await uploadFile(el.logoFile.files[0],'branding');
+    if(el.heroFile.files[0]) hero=await uploadFile(el.heroFile.files[0],'branding');
+    if(el.promoFile.files[0]) promo=await uploadFile(el.promoFile.files[0],'branding');
+    if(el.qpayFile.files[0]) qr=await uploadFile(el.qpayFile.files[0],'payment');
+
+    const payload={
+      logo_url:logo,
+      announcement_text:el.announcementText.value.trim()||null,
+      hero_title:el.heroTitle.value.trim()||null,
+      hero_subtitle:el.heroSubtitle.value.trim()||null,
+      hero_image_url:hero,
+      hero_button_text:el.heroButtonText.value.trim()||null,
+      hero_button_link:el.heroButtonLink.value.trim()||null,
+
+      promo_banner_title:el.promoTitle.value.trim()||null,
+      promo_banner_subtitle:el.promoSubtitle.value.trim()||null,
+      promo_banner_image_url:promo,
+      promo_banner_button_text:el.promoButtonText.value.trim()||null,
+      promo_banner_button_link:el.promoButtonLink.value.trim()||null,
+
+      footer_text:el.footerText.value.trim()||null,
+
+      bank_name:el.bankName.value.trim()||null,
+      account_name:el.accountName.value.trim()||null,
+      account_number:el.accountNumber.value.trim()||null,
+      iban:el.iban.value.trim()||null,
+      payment_note:el.paymentNote.value.trim()||null,
+      qpay_qr_url:qr,
+      updated_at:new Date().toISOString()
+    };
+
+    const {error}=await sb.from('store_settings').update(payload).eq('id',1).select('id').single();
+    if(error) throw error;
+
+    el.settingsMsg.textContent='Settings хадгаллаа.';
+    await loadSettings();
+  }catch(err){
+    el.settingsMsg.textContent=err.message;
+  }
+};
+
+
+async function loadAll(){await Promise.all([loadCategories(),loadMenuItems(),loadProducts(),loadSettings()]);}
+requireSession();
+</script>
+</body>
+</html>

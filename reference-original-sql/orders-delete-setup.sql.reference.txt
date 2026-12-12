@@ -1,0 +1,9 @@
+alter table public.orders enable row level security;
+
+drop policy if exists "Authenticated can delete orders" on public.orders;
+
+create policy "Authenticated can delete orders"
+on public.orders
+for delete
+to authenticated
+using (true);

@@ -1,0 +1,10 @@
+alter table public.store_settings
+  add column if not exists hero_button_text text default 'Худалдаж авах',
+  add column if not exists hero_button_link text default '#shop',
+  add column if not exists promo_banner_title text,
+  add column if not exists promo_banner_subtitle text,
+  add column if not exists promo_banner_image_url text,
+  add column if not exists promo_banner_button_text text,
+  add column if not exists promo_banner_button_link text,
+  add column if not exists announcement_text text default 'KENKŌ · ӨДӨР ТУТМЫН ЭРҮҮЛ МЭНДИЙН СОНГОЛТ',
+  add column if not exists footer_text text default 'Premium health & wellness store.';
