@@ -1,4 +1,4 @@
-<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KENKŌ — Захиалга</title><link rel="stylesheet" href="styles.css"></head><body>
+<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KENKŌ — Захиалга</title><link rel="preconnect" href="https://kqwfalavtncvtqksyonp.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="styles.css"></head><body>
 <div class="topbar">KENKŌ · ЗАХИАЛГА ИЛГЭЭХ</div>
 <header class="header"><div class="header-inner"><a class="logo" href="index.html">KENK<span>Ō</span></a><nav class="nav"><a href="index.html">Дэлгүүр</a></nav><div class="actions"><a class="icon-btn" href="index.html">← Буцах</a></div></div></header>
 <main class="checkout-wrap">
@@ -54,7 +54,7 @@ function renderCheckoutCart(){
     const p=products.find(x=>String(x.id)===String(i.id));if(!p)return `<div class="checkout-item"><p>Бүтээгдэхүүн #${Kenko.escape(i.id)} худалдаалагдахгүй байна.</p><button type="button" class="cart-remove" onclick="removeCheckoutItem('${i.id}')">Устгах</button></div>`;
     const price=Number(p.sale_price??p.price??0),line=price*i.qty;total+=line;
     return `<div class="checkout-item">
-      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="">
+      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="" loading="lazy" decoding="async">
       <div class="checkout-item-info">
         <b>${Kenko.escape(p.name)}</b>
         <div style="color:#777;margin-top:6px">${money(price)} / ш</div>

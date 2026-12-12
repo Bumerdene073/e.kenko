@@ -125,15 +125,22 @@ async function loadCategories(){
       (data || []).map(c => `<option value="${Kenko.escape(c.name)}">${Kenko.escape(c.name)}</option>`).join('');
   }
 
+  renderCategoryChips();
+}
+
+function renderCategoryChips(){
   const cards = document.querySelector('#categoryCards');
-  if(cards){
-    cards.replaceChildren(...(data || []).map(c => {
-      const link = document.createElement('a');
-      link.className = 'category'; link.href = '#shop'; link.textContent = c.name;
-      link.addEventListener('click', () => setCategoryFilter(c.name));
-      return link;
-    }));
-  }
+  if(!cards) return;
+  const current = document.querySelector('#category')?.value || '';
+  const names = ['', ...storeCategories.map(c => c.name)];
+  cards.replaceChildren(...names.map(name => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'category' + (name === current ? ' active' : '');
+    chip.textContent = name || 'Бүгд';
+    chip.addEventListener('click', () => setCategoryFilter(name));
+    return chip;
+  }));
 }
 
 function setCategoryFilter(name){
@@ -141,6 +148,7 @@ function setCategoryFilter(name){
   if(select){
     select.value = name;
     applyFilters();
+    renderCategoryChips();
   }
 }
 
@@ -168,17 +176,22 @@ function renderProducts(list){
   if(!root) return;
 
   if(!list.length){
+    const count = document.querySelector('#productCount');
+    if(count) count.textContent = '';
     root.innerHTML = products.length
-      ? '<p style="color:#777">Тохирох бүтээгдэхүүн олдсонгүй.</p>'
-      : '<p style="color:#777">Одоогоор бүтээгдэхүүн оруулаагүй байна.</p>';
+      ? '<p class="empty-note">Тохирох бүтээгдэхүүн олдсонгүй.</p>'
+      : '<p class="empty-note">Одоогоор бүтээгдэхүүн оруулаагүй байна.</p>';
     return;
   }
 
-  root.innerHTML = list.map(p => `
+  const count = document.querySelector('#productCount');
+  if(count) count.textContent = list.length + ' бүтээгдэхүүн';
+
+  root.innerHTML = list.map((p, i) => `
     <article class="card">
       ${p.badge ? `<span class="badge">${Kenko.escape(p.badge)}</span>`:''}
       <a class="product-image" href="product.html?id=${encodeURIComponent(p.id)}">
-        <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="${Kenko.escape(p.name)}">
+        <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="${Kenko.escape(p.name)}" width="400" height="500" ${Kenko.imgAttrs(i)} onload="this.classList.add('loaded')" onerror="this.classList.add('loaded')">
         ${prescriptionLabel(p.prescription_type) ? `<span class="prescription-badge ${p.prescription_type==='RX'?'rx':'otc'}">${prescriptionLabel(p.prescription_type)}</span>` : ''}
       </a>
       <div class="meta">
@@ -187,7 +200,7 @@ function renderProducts(list){
           <a href="product.html?id=${encodeURIComponent(p.id)}">${Kenko.escape(p.name)}</a>
         </div>
         <div class="price">
-          ${p.sale_price != null ? `<span class="old">${money(p.price)}</span>${money(p.sale_price)}` : money(p.price)}
+          ${p.sale_price != null ? `<span class="sale">${money(p.sale_price)}</span><span class="old">${money(p.price)}</span>` : money(p.price)}
         </div>
         <button class="add" onclick="addToCart('${p.id}')">Сагсанд нэмэх</button>
       </div>
@@ -222,13 +235,16 @@ function renderCart(){
   document.querySelectorAll('[data-cart-count]').forEach(el=>el.textContent=count);
   const root=document.querySelector('#cartItems');
   if(!root)return;
-  if(!cart.length){root.innerHTML='<p style="color:#777">Таны сагс хоосон байна.</p>';return;}
+  const total=cart.reduce((sum,i)=>{const p=products.find(x=>String(x.id)===String(i.id));return sum+(p?Number(p.sale_price??p.price??0)*i.qty:0);},0);
+  const totalEl=document.querySelector('#cartTotal');
+  if(totalEl) totalEl.textContent=money(total);
+  if(!cart.length){root.innerHTML='<p class="empty-note">Таны сагс хоосон байна.</p>';return;}
   root.innerHTML=cart.map(i=>{
     const p=products.find(x=>String(x.id)===String(i.id));
     if(!p)return '';
     const price=Number(p.sale_price??p.price??0);
     return `<div class="cart-item">
-      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="">
+      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="" loading="lazy" decoding="async">
       <div class="cart-item-main">
         <b>${Kenko.escape(p.name)}</b>
         <div class="cart-unit-price">${money(price)}</div>
@@ -244,8 +260,9 @@ function renderCart(){
   }).join('');
 }
 
-function openCart(){ document.querySelector('#cartDrawer')?.classList.add('open'); }
-function closeCart(){ document.querySelector('#cartDrawer')?.classList.remove('open'); }
+function openCart(){ document.querySelector('#cartDrawer')?.classList.add('open'); document.body.classList.add('cart-open'); }
+function closeCart(){ document.querySelector('#cartDrawer')?.classList.remove('open'); document.body.classList.remove('cart-open'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeCart(); });
 
 function applyFilters(){
   const q = (document.querySelector('#search')?.value || '').toLowerCase();
@@ -275,7 +292,11 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     const select=document.querySelector('#category');
     if(select) select.value=category.name;
     applyFilters();
+    renderCategoryChips();
   }
+  const year=document.querySelector('#year');
+  if(year) year.textContent=new Date().getFullYear();
+  document.querySelector('#category')?.addEventListener('change', renderCategoryChips);
   ['search','category','sort'].forEach(id => {
     document.querySelector('#'+id)?.addEventListener('input', applyFilters);
   });

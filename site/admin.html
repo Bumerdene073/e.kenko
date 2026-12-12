@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>KENKŌ Admin</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://kqwfalavtncvtqksyonp.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="topbar">KENKŌ ADMIN</div>
@@ -76,6 +76,10 @@
 
     <section class="panel">
       <h3>Бүтээгдэхүүн</h3>
+      <div class="compress-tool">
+        <button class="small-btn" type="button" id="compressImagesBtn" onclick="compressExistingImages()">Хуучин зургуудыг шахах</button>
+        <span id="compressImagesMsg">Өмнө оруулсан том зургуудыг жижигрүүлж, сайтыг хурдасгана.</span>
+      </div>
       <div id="adminList" class="admin-list"></div>
     </section>
   </div>
@@ -310,13 +314,48 @@ el.loginBtn.onclick = async ()=>{
 
 el.logoutBtn.onclick = async ()=>{await sb.auth.signOut();location.reload();};
 
-async function uploadFile(file, folder){
+// Max long side per folder. Payment QR codes are uploaded untouched so they stay scannable.
+const IMAGE_MAX={products:1200,branding:1920,logo:600};
+async function uploadFile(file, folder, maxSize){
   if(!file) return null;
+  if(folder!=='payment') file=await Kenko.compressImage(file,{maxSize:maxSize||IMAGE_MAX[folder]||1200});
   const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
   const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const {error}=await sb.storage.from('product-images').upload(path,file,{upsert:false});
+  // File names are unique, so browsers and the CDN may cache them for a year.
+  const {error}=await sb.storage.from('product-images').upload(path,file,{upsert:false,cacheControl:'31536000',contentType:file.type||undefined});
   if(error) throw error;
   return sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+}
+
+// One-off tool: re-encode product photos that were uploaded at full size before compression existed.
+// Old files are left in Storage; only products.image_url is pointed at the new, smaller file.
+async function compressExistingImages(){
+  const btn=document.getElementById('compressImagesBtn'), msg=document.getElementById('compressImagesMsg');
+  if(!confirm('Бүх барааны зургийг жижигрүүлж дахин хадгалах уу? Хэдэн минут болж магадгүй, хуудсаа хааж болохгүй.')) return;
+  btn.disabled=true;
+  const {data,error}=await sb.from('products').select('id,name,image_url');
+  if(error){msg.textContent=error.message;btn.disabled=false;return;}
+  const base=sb.storage.from('product-images').getPublicUrl('').data.publicUrl;
+  const list=(data||[]).filter(p=>p.image_url && p.image_url.startsWith(base) && !/\.(webp|svg|gif)(\?|$)/i.test(p.image_url));
+  let done=0, saved=0, before=0, after=0, failed=0;
+  for(const p of list){
+    msg.textContent=`${done}/${list.length} · ${p.name}`;
+    try{
+      const res=await fetch(p.image_url); if(!res.ok) throw new Error(res.status);
+      const blob=await res.blob();
+      const small=await Kenko.compressImage(new File([blob],'image',{type:blob.type}),{maxSize:IMAGE_MAX.products});
+      if(small.size < blob.size*0.8){
+        const url=await uploadFile(small,'products');
+        const {error:e}=await sb.from('products').update({image_url:url}).eq('id',p.id);
+        if(e) throw e;
+        saved++; before+=blob.size; after+=small.size;
+      }
+    }catch(e){failed++;console.warn('Compress failed',p.id,e);}
+    done++;
+  }
+  const mb=n=>(n/1048576).toFixed(1)+' MB';
+  msg.textContent=`Дууслаа: ${saved} зураг шахагдсан (${mb(before)} → ${mb(after)})`+(failed?`, ${failed} алдаатай`:'')+'.';
+  btn.disabled=false; loadProducts();
 }
 
 async function loadProducts(){
@@ -582,7 +621,7 @@ el.saveSettings.onclick = async ()=>{
     let promo=currentSettings?.promo_banner_image_url||null;
     let qr=currentSettings?.qpay_qr_url||null;
 
-    if(el.logoFile.files[0]) logo=await uploadFile(el.logoFile.files[0],'branding');
+    if(el.logoFile.files[0]) logo=await uploadFile(el.logoFile.files[0],'branding',IMAGE_MAX.logo);
     if(el.heroFile.files[0]) hero=await uploadFile(el.heroFile.files[0],'branding');
     if(el.promoFile.files[0]) promo=await uploadFile(el.promoFile.files[0],'branding');
     if(el.qpayFile.files[0]) qr=await uploadFile(el.qpayFile.files[0],'payment');

@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>KENKŌ Product</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://kqwfalavtncvtqksyonp.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="topbar">KENKŌ · ӨДӨР ТУТМЫН ЭРҮҮЛ МЭНДИЙН СОНГОЛТ</div>
 <header class="header">
   <div class="header-inner">
     <a class="logo" href="index.html">KENK<span>Ō</span></a>
-    <nav class="nav"><a href="index.html#shop">Бүтээгдэхүүн</a></nav>
-    <div class="actions"><button class="icon-btn" onclick="openCart()">Сагс (<span data-cart-count>0</span>)</button></div>
+    <nav class="nav"><a href="index.html#shop">← Бүх бүтээгдэхүүн</a></nav>
+    <div class="actions"><button class="cart-btn" type="button" onclick="openCart()" aria-label="Сагс нээх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="cart-label">Сагс</span><span class="cart-count" data-cart-count>0</span></button></div>
   </div>
 </header>
 
 <main class="product-detail">
-  <div class="gallery product-gallery-wrap"><img id="pImage" alt=""><span id="pPrescriptionBadge" class="prescription-badge detail-badge" style="display:none"></span></div>
+  <div class="gallery product-gallery-wrap"><img id="pImage" alt="" decoding="async" fetchpriority="high" width="800" height="800"><span id="pPrescriptionBadge" class="prescription-badge detail-badge" style="display:none"></span></div>
   <div class="info">
     <div class="eyebrow" id="pBrand"></div>
     <h1 id="pName"></h1>
@@ -31,6 +31,7 @@
   </div>
 </main>
 
+<div class="drawer-backdrop" onclick="closeCart()"></div>
 <aside class="drawer" id="cartDrawer">
   <div class="drawer-head"><strong>Таны сагс</strong><button class="icon-btn" onclick="closeCart()">✕</button></div>
   <div id="cartItems"></div><a class="btn" href="checkout.html" style="width:100%;margin-top:20px">Захиалга үргэлжлүүлэх</a>
@@ -81,8 +82,9 @@ const money = n => new Intl.NumberFormat('mn-MN').format(Number(n||0)) + '₮';
 let product = null;
 let cart = Kenko.readCart();
 
-function openCart(){document.querySelector('#cartDrawer').classList.add('open')}
-function closeCart(){document.querySelector('#cartDrawer').classList.remove('open')}
+function openCart(){document.querySelector('#cartDrawer').classList.add('open');document.body.classList.add('cart-open')}
+function closeCart(){document.querySelector('#cartDrawer').classList.remove('open');document.body.classList.remove('cart-open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 function saveCart(){localStorage.setItem('kenko_cart',JSON.stringify(cart));renderCart();}
 function changeCartQty(id,delta){
   const item=cart.find(x=>String(x.id)===String(id));if(!item)return;
@@ -100,7 +102,7 @@ async function renderCart(){
     const p=list.find(x=>String(x.id)===String(i.id));if(!p)return '';
     const price=Number(p.sale_price??p.price??0);
     return `<div class="cart-item">
-      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="">
+      <img src="${Kenko.escape(Kenko.url(p.image_url, 'assets/product-1.svg'))}" alt="" loading="lazy" decoding="async">
       <div class="cart-item-main">
         <b>${Kenko.escape(p.name)}</b>
         <div class="cart-unit-price">${money(price)}</div>

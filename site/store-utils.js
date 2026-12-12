@@ -24,6 +24,30 @@ window.Kenko = {
       return [...result.values()];
     } catch { return []; }
   },
+  // Shrink a photo in the browser before upload: long side <= maxSize px, WebP (JPEG fallback).
+  // SVG/GIF are kept as-is; if the result is not smaller, the original file is returned.
+  async compressImage(file, {maxSize = 1200, quality = 0.82} = {}) {
+    if (!file || !/^image\/(jpeg|png|webp|bmp|heic|heif|avif)$/i.test(file.type || '')) return file;
+    let bitmap;
+    try { bitmap = await createImageBitmap(file); } catch { return file; }
+    const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    const toBlob = type => new Promise(r => canvas.toBlob(r, type, quality));
+    let blob = await toBlob('image/webp');
+    if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg');
+    if (!blob || (blob.size >= file.size && scale === 1)) return file;
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    return new File([blob], (file.name || 'image').replace(/\.[^.]+$/, '') + '.' + ext, {type: blob.type});
+  },
+  // Image tag attributes: lazy-load everything except the first few cards on screen.
+  imgAttrs(index = 99) {
+    return index < 4 ? 'loading="eager" fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
+  },
   async isAdmin(client) {
     const {data, error} = await client.rpc('kenko_is_admin');
     return !error && data === true;

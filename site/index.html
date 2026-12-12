@@ -3,38 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>KENKŌ — Online Store</title>
+  <title>KENKŌ — Онлайн эмийн сан</title>
+  <meta name="description" content="KENKŌ — өдөр тутмын эрүүл мэндийн сонголт. Эм, витамин, гоо сайхны бүтээгдэхүүнээ онлайнаар захиалаарай.">
+  <meta name="theme-color" content="#1f3a2d">
+  <link rel="preconnect" href="https://kqwfalavtncvtqksyonp.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="store">
 <div class="topbar" data-announcement>KENKŌ · ӨДӨР ТУТМЫН ЭРҮҮЛ МЭНДИЙН СОНГОЛТ</div>
 
 <header class="header">
   <div class="header-inner">
     <a class="logo" href="index.html">
-      <img data-logo-img alt="KENKŌ" style="display:none;max-height:42px;max-width:180px">
+      <img data-logo-img alt="KENKŌ" style="display:none">
       <span data-logo-text>KENK<span>Ō</span></span>
     </a>
+    <label class="header-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Бүтээгдэхүүн, брэнд хайх..." autocomplete="off" aria-label="Хайх">
+    </label>
     <nav class="nav kenko-contact-nav" aria-label="Холбоо барих">
-      <a href="tel:99260922" aria-label="99260922 дугаарт залгах" title="99260922 дугаарт залгах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.09 4.18 2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.79a2 2 0 0 1-.45 2.11L8.04 9.91a16 16 0 0 0 6.05 6.05l1.29-1.27a2 2 0 0 1 2.11-.45c.89.33 1.83.56 2.79.68A2 2 0 0 1 22 16.92z"/></svg><span>99260922</span></a>
-      <a href="https://www.facebook.com/kenkojapanpharmacy/" target="_blank" rel="noopener noreferrer" aria-label="KENKŌ Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" class="brand-icon"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span>Facebook</span></a>
-      <a href="https://www.instagram.com/kenko.japan.pharmacy/" target="_blank" rel="noopener noreferrer" aria-label="KENKŌ Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
+      <a href="tel:99260922" aria-label="99260922 дугаарт залгах" title="99260922 дугаарт залгах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.09 4.18 2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.79a2 2 0 0 1-.45 2.11L8.04 9.91a16 16 0 0 0 6.05 6.05l1.29-1.27a2 2 0 0 1 2.11-.45c.89.33 1.83.56 2.79.68A2 2 0 0 1 22 16.92z"/></svg><span>9926-0922</span></a>
+      <a href="https://www.facebook.com/kenkojapanpharmacy/" target="_blank" rel="noopener noreferrer" aria-label="KENKŌ Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" class="brand-icon"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg></a>
+      <a href="https://www.instagram.com/kenko.japan.pharmacy/" target="_blank" rel="noopener noreferrer" aria-label="KENKŌ Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
     </nav>
     <div class="actions">
-      <button class="icon-btn">⌕</button>
-      <button class="icon-btn" onclick="openCart()">Сагс (<span data-cart-count>0</span>)</button>
+      <button class="cart-btn" type="button" onclick="openCart()" aria-label="Сагс нээх">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-label">Сагс</span>
+        <span class="cart-count" data-cart-count>0</span>
+      </button>
     </div>
   </div>
 </header>
 
 <main>
-<section class="section" id="promoBanner" style="display:none">
+  <section class="intro">
+    <div class="intro-inner">
+      <div class="intro-text">
+        <div class="eyebrow">健康 · KENKŌ PHARMACY</div>
+        <h1>Өдөр тутмын эрүүл мэндийн сонголт</h1>
+        <p>Эм, витамин, арьс арчилгааны бүтээгдэхүүнээ гэрээсээ гарахгүйгээр захиалаарай.</p>
+        <div class="intro-actions">
+          <a class="btn" href="#shop">Бүтээгдэхүүн үзэх</a>
+          <a class="btn ghost" href="tel:99260922">Зөвлөгөө авах</a>
+        </div>
+      </div>
+      <ul class="intro-points">
+        <li><b>Жоргүй / Жороор</b><span>Бүтээгдэхүүн бүр дээр тэмдэглэсэн</span></li>
+        <li><b>Эмийн сангийн зөвлөгөө</b><span>9926-0922 дугаараар</span></li>
+        <li><b>Онлайн захиалга</b><span>Данс эсвэл QPay-ээр төлнө</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="promoBanner" style="display:none">
     <div class="promo-banner-card">
       <div class="promo-banner-overlay">
         <div class="eyebrow">KENKŌ FEATURED</div>
         <h2 data-promo-title></h2>
         <p data-promo-subtitle></p>
-        <a class="btn ghost" data-promo-button href="#shop" style="display:none"></a>
+        <a class="btn light" data-promo-button href="#shop" style="display:none"></a>
       </div>
     </div>
   </section>
@@ -42,39 +74,65 @@
   <section class="section" id="shop">
     <div class="section-head">
       <h2>Бүтээгдэхүүн</h2>
-      
+      <span class="section-note" id="productCount"></span>
     </div>
 
     <div class="shop-tools">
-      <div class="filters">
-        <input id="search" class="search" placeholder="Хайх...">
-        <select id="category"><option value="">Бүх ангилал</option></select>
-      </div>
-      <select id="sort">
-        <option value="featured">Онцлох</option>
+      <div class="category-chips" id="categoryCards" aria-label="Ангилал"></div>
+      <select id="category" aria-label="Ангилал"><option value="">Бүх ангилал</option></select>
+      <select id="sort" aria-label="Эрэмбэлэх">
+        <option value="featured">Шинэ эхэндээ</option>
         <option value="price-asc">Үнэ: багаас их</option>
         <option value="price-desc">Үнэ: ихээс бага</option>
         <option value="name">Нэрээр</option>
       </select>
     </div>
 
-    <div class="product-grid" id="productGrid"></div>
+    <div class="product-grid" id="productGrid">
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+      <div class="card skeleton"><div class="product-image"></div><div class="meta"><i></i><i></i><i></i></div></div>
+    </div>
   </section>
 </main>
 
 <footer class="footer">
-  <div class="footer-simple">
-<div class="footer-brand">KENKŌ</div>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">KENK<span>Ō</span></div>
+      <p data-footer-text>Өдөр тутмын эрүүл мэндийн сонголт.</p>
+    </div>
+    <div>
+      <h4>Холбоо барих</h4>
+      <a href="tel:99260922">9926-0922</a>
+      <a href="https://www.facebook.com/kenkojapanpharmacy/" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://www.instagram.com/kenko.japan.pharmacy/" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </div>
+    <div>
+      <h4>Дэлгүүр</h4>
+      <a href="#shop">Бүтээгдэхүүн</a>
+      <a href="checkout.html">Захиалга</a>
+    </div>
   </div>
+  <div class="footer-bottom">© <span id="year">2026</span> KENKŌ</div>
 </footer>
 
-<aside class="drawer" id="cartDrawer">
+<div class="drawer-backdrop" onclick="closeCart()"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Сагс">
   <div class="drawer-head">
     <strong>Таны сагс</strong>
-    <button class="icon-btn" onclick="closeCart()">✕</button>
+    <button class="icon-btn" type="button" onclick="closeCart()" aria-label="Хаах">✕</button>
   </div>
   <div id="cartItems"></div>
-  <a class="btn" href="checkout.html" style="width:100%;margin-top:20px">Захиалга үргэлжлүүлэх</a>
+  <div class="drawer-foot">
+    <div class="drawer-total"><span>Нийт</span><b id="cartTotal">0₮</b></div>
+    <a class="btn" href="checkout.html">Захиалга үргэлжлүүлэх</a>
+  </div>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="store-utils.js"></script>
