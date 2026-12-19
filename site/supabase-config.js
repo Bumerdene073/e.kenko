@@ -5,4 +5,4 @@ window.KENKO_SUPABASE = {
 
 // Wire (wire.mn) автомат QPay. kenko-pay Worker байршуулсны дараа хаягийг нь энд бичнэ.
 // Хоосон үед хуучин статик QPay QR болон дансны сонголт ажиллана.
-window.KENKO_PAY_URL = "";
+window.KENKO_PAY_URL = "https://kenko-pay.bumerdene.workers.dev";

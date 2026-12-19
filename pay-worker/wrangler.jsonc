@@ -11,7 +11,7 @@
   // Public, non-secret settings live here so every deploy from GitHub keeps them.
   "vars": {
     "SUPABASE_URL": "https://kqwfalavtncvtqksyonp.supabase.co",
-    "ALLOWED_ORIGINS": "https://e.kenko.mn,https://kenko-review.kenko-store.pages.dev"
+    "ALLOWED_ORIGINS": "https://e.kenko.mn,https://kenko-review.kenko-store.pages.dev,https://kenko-store.pages.dev"
   },
   // Do not wipe variables added in the dashboard. Secrets (WIRE_SECRET_KEY,
   // WIRE_WEBHOOK_SECRET, SUPABASE_SERVICE_KEY) are never removed by deploys anyway.
