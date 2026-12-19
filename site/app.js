@@ -67,7 +67,15 @@ async function loadStoreSettings(){
     promoSection.style.display='block';
     if(promoTitle) promoTitle.textContent=data.promo_banner_title||'';
     if(promoSubtitle) promoSubtitle.textContent=data.promo_banner_subtitle||'';
-    if(promoCard && data.promo_banner_image_url) promoCard.style.backgroundImage=`url("${data.promo_banner_image_url}")`;
+    if(promoCard && data.promo_banner_image_url){
+      // Show the whole banner image (no cropping): a real <img> keeps its own aspect ratio.
+      const img=document.createElement('img');
+      img.className='promo-img';img.alt=data.promo_banner_title||'KENKŌ';img.decoding='async';
+      img.src=Kenko.url(data.promo_banner_image_url,'');
+      promoCard.classList.add('has-img');
+      promoCard.prepend(img);
+    }
+    if(promoCard && !(data.promo_banner_title||data.promo_banner_subtitle||data.promo_banner_button_text)) promoCard.classList.add('no-text');
     if(promoButton && data.promo_banner_button_text){
       promoButton.textContent=data.promo_banner_button_text;
       promoButton.href=Kenko.url(data.promo_banner_button_link);

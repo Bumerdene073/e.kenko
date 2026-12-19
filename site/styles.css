@@ -446,3 +446,15 @@ body.cat-open .cat-menu{transform:none}
 .cat-item small{background:rgba(255,255,255,.7)}
 .cat-menu .icon-btn:hover{background:rgba(255,255,255,.6)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cat-menu{background:rgba(255,255,255,.94)}}
+
+/* Featured banner: show the full image, never cropped */
+.promo-banner-card.has-img{min-height:0;aspect-ratio:auto;display:block;background:#fff}
+.promo-banner-card.has-img .promo-img{display:block;width:100%;height:auto}
+.promo-banner-card.has-img .promo-banner-overlay{position:absolute;left:0;bottom:0;right:0;max-width:none}
+.promo-banner-card.has-img.no-text:after{background:linear-gradient(180deg,rgba(0,0,0,0) 70%,rgba(0,0,0,.35))}
+.promo-banner-card.has-img.no-text .promo-banner-overlay{padding:16px 20px}
+@media (max-width:640px){
+  .promo-banner-card.has-img{aspect-ratio:auto}
+  .promo-banner-card.has-img.no-text .promo-banner-overlay{padding:10px 14px}
+  .promo-banner-card.has-img.no-text .eyebrow{font-size:10px}
+}
