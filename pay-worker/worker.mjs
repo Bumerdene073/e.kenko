@@ -179,6 +179,14 @@ async function handleWebhook(request, env) {
   return json(200, {ok: true});
 }
 
+async function handleVerification(request, env) {
+  if (request.headers.get('WirePayment-Verification') !== 'true') return json(404, {error: 'not found'});
+  const sig = request.headers.get('WirePayment-Signature');
+  const valid = env.WIRE_WEBHOOK_SECRET ? await verifySignature(sig, '', env.WIRE_WEBHOOK_SECRET) : null;
+  console.log('Webhook verification ping', {signature_valid: valid});
+  return json(200, {ok: true});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -186,6 +194,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
     const withCors = r => { for (const [k, v] of Object.entries(cors)) r.headers.set(k, v); return r; };
     try {
+      // Wire verifies a new endpoint with a signed GET (WirePayment-Verification: true) and expects 2xx.
+      // Answering it changes nothing; the signature check result is only logged.
+      if (url.pathname === '/pay/webhook' && request.method === 'GET') return await handleVerification(request, env);
       if (url.pathname === '/pay/webhook' && request.method === 'POST') return await handleWebhook(request, env);
       if (!env.WIRE_SECRET_KEY || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return withCors(json(503, {error: 'Төлбөрийн тохиргоо дутуу байна.'}));
       if (url.pathname === '/pay/create' && request.method === 'POST') return withCors(await handleCreate(request, env));
