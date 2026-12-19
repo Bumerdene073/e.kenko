@@ -404,3 +404,13 @@ textarea{resize:vertical}
 }
 .accordion:not(:has(>div:not([hidden]))){display:none}
 #usageSection[hidden]{display:none}
+
+/* 2026-12-19: category as a dropdown next to sort */
+.shop-tools{justify-content:flex-start;flex-wrap:wrap}
+.shop-tools #category{display:block;flex:0 1 auto;max-width:min(420px,100%);text-overflow:ellipsis}
+.shop-tools #sort{margin-left:auto}
+@media (max-width:640px){
+  .shop-tools{flex-direction:row;flex-wrap:nowrap;gap:8px}
+  .shop-tools #category{flex:1 1 0;min-width:0;max-width:none}
+  .shop-tools #sort{flex:0 0 auto;margin-left:0;max-width:44%}
+}

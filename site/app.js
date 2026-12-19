@@ -129,27 +129,19 @@ async function loadCategories(){
 }
 
 function renderCategoryChips(){
-  const cards = document.querySelector('#categoryCards');
-  if(!cards) return;
-  const current = document.querySelector('#category')?.value || '';
-  // Only show categories that currently have products, with a count.
+  // Categories are shown as a dropdown (like the sort menu): only categories with products, with counts.
+  const select = document.querySelector('#category');
+  if(!select) return;
+  const current = select.value || '';
   const counts = new Map();
   products.forEach(p => { if(p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1); });
-  const named = storeCategories.map(c => c.name).filter(name => counts.has(name) || name === current);
-  const items = [['', products.length], ...named.map(name => [name, counts.get(name) || 0])];
-  cards.replaceChildren(...items.map(([name, n]) => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'category' + (name === current ? ' active' : '');
-    chip.textContent = name || 'Бүгд';
-    if(products.length){
-      const c = document.createElement('small');
-      c.textContent = n;
-      chip.append(' ', c);
-    }
-    chip.addEventListener('click', () => setCategoryFilter(name));
-    return chip;
-  }));
+  const named = storeCategories.map(c => c.name).filter(name => !products.length || counts.has(name) || name === current);
+  const label = (name, n) => products.length ? `${name} (${n})` : name;
+  select.replaceChildren(
+    new Option(label('Бүх ангилал', products.length), ''),
+    ...named.map(name => new Option(label(name, counts.get(name) || 0), name))
+  );
+  select.value = named.includes(current) ? current : '';
 }
 
 function setCategoryFilter(name){
