@@ -414,3 +414,25 @@ textarea{resize:vertical}
   .shop-tools #category{flex:1 1 0;min-width:0;max-width:none}
   .shop-tools #sort{flex:0 0 auto;margin-left:0;max-width:44%}
 }
+
+/* ☰ category menu (left drawer) */
+.menu-btn{flex-shrink:0;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:-6px;transition:background .15s}
+.menu-btn:hover{background:var(--soft)}
+.menu-btn svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.cat-backdrop{position:fixed;inset:0;background:rgba(15,25,20,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:110}
+body.cat-open .cat-backdrop{opacity:1;pointer-events:auto}
+body.cat-open{overflow:hidden}
+.cat-menu{position:fixed;top:0;left:0;width:min(340px,86vw);height:100dvh;background:var(--surface);z-index:111;box-shadow:var(--shadow-lg);transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+body.cat-open .cat-menu{transform:none}
+.cat-menu-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);font-size:18px}
+.cat-menu-list{overflow:auto;padding:8px 10px 24px}
+.cat-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:13px 12px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.cat-item:hover{background:var(--soft)}
+.cat-item.active{background:var(--mint);color:var(--brand)}
+.cat-item small{flex-shrink:0;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 8px}
+.cat-item.active small{background:#fff}
+@media (max-width:640px){.menu-btn{width:40px;height:40px;margin-right:-4px}}
+@media (max-width:640px){
+  .header .nav:not(.kenko-contact-nav){display:none}
+  .header-inner>.actions{margin-left:auto}
+}

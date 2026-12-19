@@ -142,6 +142,8 @@ function renderCategoryChips(){
     ...named.map(name => new Option(label(name, counts.get(name) || 0), name))
   );
   select.value = named.includes(current) ? current : '';
+  Kenko.categoryMenu({categories: storeCategories, counts, total: products.length, current: select.value,
+    onPick: name => { setCategoryFilter(name); document.querySelector('#shop')?.scrollIntoView({behavior:'smooth'}); }});
 }
 
 function setCategoryFilter(name){

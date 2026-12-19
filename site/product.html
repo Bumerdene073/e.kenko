@@ -10,6 +10,7 @@
 <div class="topbar">KENKŌ · ӨДӨР ТУТМЫН ЭРҮҮЛ МЭНДИЙН СОНГОЛТ</div>
 <header class="header">
   <div class="header-inner">
+    <button class="menu-btn" type="button" onclick="Kenko.openCategoryMenu()" aria-label="Ангилал нээх" title="Ангилал"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="logo" href="index.html">KENK<span>Ō</span></a>
     <nav class="nav"><a href="index.html#shop">← Бүх бүтээгдэхүүн</a></nav>
     <div class="actions"><button class="cart-btn" type="button" onclick="openCart()" aria-label="Сагс нээх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="cart-label">Сагс</span><span class="cart-count" data-cart-count>0</span></button></div>
@@ -173,6 +174,16 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   addBtn.onclick=()=>addToCart();
   loadRelated(data);
 });
+// ☰ category menu: choosing a category opens the shop filtered to it.
+(async()=>{
+  const [{data:cats},{data:prods}]=await Promise.all([
+    sb.from('categories').select('name,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}),
+    sb.from('products').select('category').eq('is_active',true)
+  ]);
+  const counts=new Map();(prods||[]).forEach(p=>{if(p.category)counts.set(p.category,(counts.get(p.category)||0)+1)});
+  Kenko.categoryMenu({categories:cats||[],counts,total:(prods||[]).length,
+    onPick:name=>{location.href=name?`index.html?category=${encodeURIComponent(name)}#shop`:'index.html#shop';}});
+})();
 </script>
 </body>
 </html>
