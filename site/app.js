@@ -11,6 +11,25 @@ function prescriptionLabel(type){
   return '';
 }
 let products = [];
+// Store display order: waters → jellies → vitamins/supplements → medicines → other goods → beauty last.
+const RANK_MEDICINE = ['Эм, бэлдмэл','Тарилга, дуслын шингэн','Эмнэлгийн тэжээл','Өтгөн хаталтын эсрэг туулгах эм'];
+const RANK_BEAUTY = ['Гоо сайхан','Гоо сайхан, эрүүл мэндийн нэмэлт'];
+const RANK_OTHER = ['Амны хөндийн арчилгаа','Ээж ба хүүхэд','Алчуур','Үс арчилгаа'];
+function categoryRank(cat){
+  if(cat === 'Эрдэст ус, желли') return 1;
+  if(RANK_BEAUTY.includes(cat)) return 6;
+  if(RANK_MEDICINE.includes(cat)) return 4;
+  if(RANK_OTHER.includes(cat)) return 5;
+  return 3; // vitamins & supplements
+}
+function productRank(p){
+  const r = categoryRank(p.category || '');
+  if(r === 1) return /jelly|желли/i.test(p.name || '') ? 2 : 1;
+  return r;
+}
+function byStoreOrder(a,b){
+  return productRank(a) - productRank(b) || String(b.created_at||'').localeCompare(String(a.created_at||''));
+}
 let storeCategories = [];
 let cart = Kenko.readCart();
 
@@ -125,7 +144,7 @@ async function loadCategories(){
     console.warn('Categories:', error.message);
     return;
   }
-  storeCategories=data||[];
+  storeCategories=(data||[]).slice().sort((a,b)=>categoryRank(a.name)-categoryRank(b.name)||(a.sort_order??0)-(b.sort_order??0)||a.name.localeCompare(b.name));
 
   const select = document.querySelector('#category');
   if(select){
@@ -177,7 +196,7 @@ async function loadProducts(){
     return;
   }
 
-  products = data || [];
+  products = (data || []).sort(byStoreOrder);
   renderProducts(products);
   renderCategoryChips();
   renderCart();
@@ -320,6 +339,8 @@ function applyFilters(){
     (!q || ((p.name || '') + ' ' + (p.brand || '')).toLowerCase().includes(q))
   );
 
+  if(sort === 'featured') list.sort(byStoreOrder);
+  if(sort === 'new') list.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   if(sort === 'price-asc') list.sort((a,b)=>(a.sale_price??a.price??0)-(b.sale_price??b.price??0));
   if(sort === 'price-desc') list.sort((a,b)=>(b.sale_price??b.price??0)-(a.sale_price??a.price??0));
   if(sort === 'name') list.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
