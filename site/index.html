@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>KENKŌ — Онлайн эмийн сан</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%231f3a2d%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2734%27 fill=%27%23fff%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E">
   <meta name="description" content="KENKŌ — өдөр тутмын эрүүл мэндийн сонголт. Эм, витамин, гоо сайхны бүтээгдэхүүнээ онлайнаар захиалаарай.">
   <meta name="theme-color" content="#1f3a2d">
   <link rel="preconnect" href="https://kqwfalavtncvtqksyonp.supabase.co" crossorigin>
@@ -130,10 +131,15 @@
   </div>
   <div id="cartItems"></div>
   <div class="drawer-foot">
+    <div class="cart-min" id="cartMin" hidden></div>
     <div class="drawer-total"><span>Нийт</span><b id="cartTotal">0₮</b></div>
-    <a class="btn" href="checkout.html">Захиалга үргэлжлүүлэх</a>
+    <a class="btn" id="cartCheckout" href="checkout.html">Захиалга үргэлжлүүлэх</a>
   </div>
 </aside>
+<button class="cart-bar" id="cartBar" type="button" onclick="openCart()" hidden>
+  <span><b data-bar-count>0 бараа</b><small>Сагс харах</small></span>
+  <strong data-bar-total>0₮</strong>
+</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="store-utils.js"></script>
 <script src="app.js"></script>

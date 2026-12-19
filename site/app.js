@@ -132,12 +132,21 @@ function renderCategoryChips(){
   const cards = document.querySelector('#categoryCards');
   if(!cards) return;
   const current = document.querySelector('#category')?.value || '';
-  const names = ['', ...storeCategories.map(c => c.name)];
-  cards.replaceChildren(...names.map(name => {
+  // Only show categories that currently have products, with a count.
+  const counts = new Map();
+  products.forEach(p => { if(p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1); });
+  const named = storeCategories.map(c => c.name).filter(name => counts.has(name) || name === current);
+  const items = [['', products.length], ...named.map(name => [name, counts.get(name) || 0])];
+  cards.replaceChildren(...items.map(([name, n]) => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'category' + (name === current ? ' active' : '');
     chip.textContent = name || 'Бүгд';
+    if(products.length){
+      const c = document.createElement('small');
+      c.textContent = n;
+      chip.append(' ', c);
+    }
     chip.addEventListener('click', () => setCategoryFilter(name));
     return chip;
   }));
@@ -168,6 +177,7 @@ async function loadProducts(){
 
   products = data || [];
   renderProducts(products);
+  renderCategoryChips();
   renderCart();
 }
 
@@ -217,7 +227,39 @@ function addToCart(id){
   if(!p)return;
   const found=cart.find(x=>String(x.id)===String(id));
   if(found)found.qty++;else cart.push({id:p.id,qty:1});
-  saveCart();openCart();
+  saveCart();
+  showToast(p.name);
+}
+let toastTimer;
+function showToast(name){
+  let t=document.querySelector('#toast');
+  if(!t){
+    t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');
+    document.body.append(t);
+  }
+  t.innerHTML=`<span class="toast-check" aria-hidden="true">✓</span><span class="toast-text"><b>Сагсанд нэмэгдлээ</b><small>${Kenko.escape(name)}</small></span><button type="button" class="toast-btn">Сагс харах</button>`;
+  t.querySelector('.toast-btn').onclick=()=>{t.classList.remove('show');openCart();};
+  requestAnimationFrame(()=>t.classList.add('show'));
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+const MIN_ORDER=100000;
+function renderMinOrder(total){
+  const box=document.querySelector('#cartMin');
+  if(!box)return;
+  if(!cart.length){box.hidden=true;return;}
+  box.hidden=false;
+  const left=Math.max(0,MIN_ORDER-total);
+  const pct=Math.min(100,Math.round(total/MIN_ORDER*100));
+  box.innerHTML=left>0
+    ? `<span>Захиалгын доод дүн хүртэл <b>${money(left)}</b> дутуу</span><div class="min-bar"><i style="width:${pct}%"></i></div>`
+    : `<span class="ok">✓ Захиалга илгээх боломжтой</span><div class="min-bar done"><i style="width:100%"></i></div>`;
+}
+function renderCartBar(count,total){
+  const bar=document.querySelector('#cartBar');
+  if(!bar)return;
+  bar.hidden=!count;
+  bar.querySelector('[data-bar-count]').textContent=count+' бараа';
+  bar.querySelector('[data-bar-total]').textContent=money(total);
 }
 function changeCartQty(id,delta){
   const item=cart.find(x=>String(x.id)===String(id));
@@ -238,6 +280,8 @@ function renderCart(){
   const total=cart.reduce((sum,i)=>{const p=products.find(x=>String(x.id)===String(i.id));return sum+(p?Number(p.sale_price??p.price??0)*i.qty:0);},0);
   const totalEl=document.querySelector('#cartTotal');
   if(totalEl) totalEl.textContent=money(total);
+  renderMinOrder(total);
+  renderCartBar(count,total);
   if(!cart.length){root.innerHTML='<p class="empty-note">Таны сагс хоосон байна.</p>';return;}
   root.innerHTML=cart.map(i=>{
     const p=products.find(x=>String(x.id)===String(i.id));

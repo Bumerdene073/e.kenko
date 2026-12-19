@@ -25,11 +25,16 @@
     <p id="pDesc" style="line-height:1.7;color:#555"></p>
     <button class="btn" id="addBtn" style="width:100%;margin-top:18px">Сагсанд нэмэх</button>
     <div class="accordion">
-      <div><b>Хэрэглэх заавар</b><p id="pUsage"></p></div>
+      <div id="usageSection"><b>Хэрэглэх заавар</b><p id="pUsage"></p></div>
       <div id="ingredientsSection" hidden><b>Найрлага</b><section id="pIngredients" class="ingredient-copy"></section></div>
     </div>
   </div>
 </main>
+
+<section class="related" id="related" hidden>
+  <h2>Төстэй бүтээгдэхүүн</h2>
+  <div class="product-grid" id="relatedGrid"></div>
+</section>
 
 <div class="drawer-backdrop" onclick="closeCart()"></div>
 <aside class="drawer" id="cartDrawer">
@@ -117,10 +122,29 @@ async function renderCart(){
     </div>`;
   }).join('');
 }
-function addToCart(){
-  const found=cart.find(x=>String(x.id)===String(product.id));
-  if(found)found.qty++;else cart.push({id:product.id,qty:1});
+function addToCart(id=product.id){
+  const found=cart.find(x=>String(x.id)===String(id));
+  if(found)found.qty++;else cart.push({id:String(id),qty:1});
   saveCart();openCart();
+}
+async function loadRelated(p){
+  if(!p.category)return;
+  const {data}=await sb.from('products').select('*').eq('is_active',true).eq('category',p.category).order('created_at',{ascending:false}).limit(9);
+  const list=(data||[]).filter(x=>String(x.id)!==String(p.id)).slice(0,4);
+  if(!list.length)return;
+  relatedGrid.innerHTML=list.map(x=>`
+    <article class="card">
+      <a class="product-image" href="product.html?id=${encodeURIComponent(x.id)}">
+        <img src="${Kenko.escape(Kenko.url(x.image_url,'assets/product-1.svg'))}" alt="${Kenko.escape(x.name)}" width="400" height="400" loading="lazy" decoding="async" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded')">
+      </a>
+      <div class="meta">
+        <div class="brand">${Kenko.escape(x.brand||'')}</div>
+        <div class="product-name"><a href="product.html?id=${encodeURIComponent(x.id)}">${Kenko.escape(x.name)}</a></div>
+        <div class="price">${x.sale_price!=null?`<span class="sale">${money(x.sale_price)}</span><span class="old">${money(x.price)}</span>`:money(x.price)}</div>
+        <button class="add" type="button" onclick="addToCart('${Number(x.id)}')">Сагсанд нэмэх</button>
+      </div>
+    </article>`).join('');
+  related.hidden=false;
 }
 
 document.addEventListener('DOMContentLoaded', async ()=>{
@@ -129,13 +153,15 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   const {data,error} = await sb.from('products').select('*').eq('id',id).single();
   if(error || !data){document.querySelector('.product-detail').innerHTML='<p>Бүтээгдэхүүн олдсонгүй.</p>';return;}
   product=data;
+  document.title=data.name+' — KENKŌ';
   pImage.alt=data.name;
   pImage.src=data.image_url || 'assets/product-1.svg';
   pBrand.textContent=data.brand || '';
   pName.textContent=data.name;
   pPrice.innerHTML=data.sale_price != null ?`<span class="old">${money(data.price)}</span>${money(data.sale_price)}`:money(data.price);
   renderStructuredText(pDesc, data.description);
-  renderStructuredText(pUsage, data.usage);
+  usageSection.hidden = !String(data.usage || '').trim();
+  if (!usageSection.hidden) renderStructuredText(pUsage, data.usage);
   // Only show the ingredients section when it has content in Supabase.
   ingredientsSection.hidden = !String(data.ingredients || '').trim();
   if (!ingredientsSection.hidden) renderStructuredText(pIngredients, data.ingredients);
@@ -144,7 +170,8 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     pPrescriptionBadge.className='prescription-badge detail-badge '+(data.prescription_type==='RX'?'rx':'otc');
     pPrescriptionBadge.style.display='inline-flex';
   }
-  addBtn.onclick=addToCart;
+  addBtn.onclick=()=>addToCart();
+  loadRelated(data);
 });
 </script>
 </body>
