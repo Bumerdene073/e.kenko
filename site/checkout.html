@@ -110,7 +110,8 @@ checkoutForm.addEventListener('submit',async e=>{
   });
   if(result.error)throw result.error;
   if(result.data==null)throw new Error('Захиалгын дугаар ирсэнгүй. Дахин илгээхээс өмнө дэлгүүртэй холбогдоно уу.');
-  localStorage.removeItem('kenko_cart');cart=[];ready=false;
+  // QPay (Wire): keep the cart until the payment is confirmed, so going back does not lose it.
+  if(payment!=='wire'){localStorage.removeItem('kenko_cart');cart=[];ready=false;}
   const customerPhone=phone.value.trim();
   try{localStorage.setItem('kenko_last_order',JSON.stringify({id:String(result.data),phone:customerPhone}));}catch{}
   if(payment==='wire'){checkoutMsg.textContent='Төлбөрийн хуудас руу шилжиж байна...';await startWirePayment(result.data,customerPhone);return;}
@@ -152,6 +153,7 @@ function showPayStatus(orderId,customerPhone,{state,message}){
     error:`<h2>Төлбөрийн хуудас нээгдсэнгүй</h2><p>Захиалга <b>#${id}</b> бүртгэгдсэн. ${Kenko.escape(message||'')}</p><div class="pay-actions">${retry}<a class="btn ghost" href="tel:99260922">Дэлгүүрт залгах</a></div>`,
     phone:`<h2>Захиалгын төлөв</h2><p>Захиалга <b>#${id}</b>-ийн төлбөрийг шалгахын тулд захиалгад бичсэн утасны дугаараа оруулна уу.</p><div class="field"><input id="payPhone" type="tel" placeholder="Утасны дугаар"></div><button class="btn" type="button" id="payPhoneBtn">Шалгах</button>`
   };
+  if(state==='paid'){try{localStorage.removeItem('kenko_cart');}catch{}}
   payStatusBody.innerHTML=views[state]||views.error;
   document.getElementById('payRetry')?.addEventListener('click',e=>{e.target.disabled=true;e.target.textContent='Нээж байна...';startWirePayment(orderId,customerPhone);});
   document.getElementById('payCheck')?.addEventListener('click',()=>pollPayment(orderId,customerPhone,4));
